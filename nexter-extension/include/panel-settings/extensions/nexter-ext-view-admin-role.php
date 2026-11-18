@@ -20,6 +20,10 @@ class Nexter_Ext_View_Admin_Role_Switch {
 		// WP_User::set_role() (bulk role change, REST, the single-edit screen) never fires
 		// profile_update, so a demotion through it left the stale original-role meta in place.
 		add_action( 'set_user_role', [$this, 'maybe_prevent_switchback_to_administrator'], 20, 1 );
+		// Another admin setting the role (even to the role already held) always drops the way back.
+		add_action( 'edit_user_profile_update', [$this, 'clear_on_admin_role_edit'], 5 );
+		add_action( 'load-users.php', [$this, 'clear_on_bulk_role_change'] );
+		add_action( 'rest_after_insert_user', [$this, 'clear_on_rest_role_change'], 10, 3 );
 		add_action( 'admin_footer', [$this, 'add_floating_reset_button'] );
 		add_action( 'wp_footer', [$this, 'add_floating_reset_button'] );
 	}
@@ -324,20 +328,67 @@ class Nexter_Ext_View_Admin_Role_Switch {
 				return;
 			}
 
-			$uname   = $user->user_login;
+			$this->clear_switch_state( $user_id );
+		}
+	}
+
+	/**
+	 * Drop the recorded original roles and the whitelist entry, so the account cannot switch back.
+	 */
+	private function clear_switch_state( $user_id ) {
+		if ( empty( $this->get_original_roles( $user_id ) ) ) {
+			return;
+		}
+		$user = get_user_by( 'id', $user_id );
+		if ( $user ) {
 			$opts    = Nxt_Options::extra_ext() ?: [];
 			$allowed = $opts['view-admin-role']['view_as_users'] ?? [];
-
-			// Remove user from the list of switchable usernames
-			if ( in_array( $uname, $allowed, true ) ) {
-				$opts['view-admin-role']['view_as_users'] = array_values( array_diff( $allowed, [ $uname ] ) );
+			if ( in_array( $user->user_login, $allowed, true ) ) {
+				$opts['view-admin-role']['view_as_users'] = array_values( array_diff( $allowed, [ $user->user_login ] ) );
 				update_option( 'nexter_extra_ext_options', $opts, true );
 			}
-
-			// Remove View As metadata
-			delete_user_meta( $user_id, 'nxtext_viewing_admin_switch' );
-			delete_user_meta( $user_id, 'nxtext_view_admin_original_role' );
 		}
+		delete_user_meta( $user_id, 'nxtext_viewing_admin_switch' );
+		delete_user_meta( $user_id, 'nxtext_view_admin_original_role' );
+	}
+
+	/**
+	 * Single-user edit screen: an admin saving another user's role.
+	 */
+	public function clear_on_admin_role_edit( $user_id ) {
+		if ( (int) $user_id === get_current_user_id() || ! isset( $_POST['role'] ) || ! current_user_can( 'promote_user', $user_id ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- core verified update-user_{id} before this hook.
+			return;
+		}
+		$this->clear_switch_state( $user_id );
+	}
+
+	/**
+	 * Users list "Change role to" bulk action; core skips every hook when the role is unchanged.
+	 */
+	public function clear_on_bulk_role_change() {
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		if ( 'promote' !== $action && empty( $_REQUEST['changeit'] ) ) {
+			return;
+		}
+		$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
+		if ( empty( $_REQUEST['users'] ) || ! current_user_can( 'promote_users' ) || ! wp_verify_nonce( $nonce, 'bulk-users' ) ) {
+			return;
+		}
+		foreach ( array_map( 'intval', (array) wp_unslash( $_REQUEST['users'] ) ) as $user_id ) {
+			if ( $user_id && $user_id !== get_current_user_id() && current_user_can( 'promote_user', $user_id ) ) {
+				$this->clear_switch_state( $user_id );
+			}
+		}
+	}
+
+	/**
+	 * REST user update that sets roles.
+	 */
+	public function clear_on_rest_role_change( $user, $request, $creating ) {
+		if ( $creating || ! isset( $request['roles'] ) || (int) $user->ID === get_current_user_id() ) {
+			return;
+		}
+		$this->clear_switch_state( $user->ID );
 	}
 
 	/**

@@ -3,7 +3,7 @@ Contributors: posimyththemes, nirmalkavaiya, sagarpatel124
 Tags: seo, security, theme-builder, code-snippet, image-optimizer
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 4.9.0
+Stable tag: 4.9.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
@@ -307,7 +307,10 @@ Nexter Extension may connect to external services below only when the related fe
 
 == Changelog ==
 
-### View Complete Changelog at [roadmap.nexterwp.com](https://roadmap.nexterwp.com/updates?filter=Nexter+Extension+-+FREE)
+### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
+
+= V4.9.1 = 18 November 2026
+- Fixed : View Admin Role Switcher : an administrator who used "View as" and was later demoted by another admin to the same role could still restore Administrator through the switch-back link. Any role change by another admin (Users list bulk action, user edit screen or REST) now removes the way back.
 
 = V4.9.0 = 12 November 2026
 - Added : Content Fields : new Content Fields module - create custom post types, taxonomies and field groups with 25 field types, shown on post, term, user profile and comment screens, with a PHP API (nxt_field_value, nxt_print_field) to show values on the frontend.

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Nexter Extension 4.9.0\n"
+"Project-Id-Version: Nexter Extension 4.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/nexter-extension\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-12T11:33:53+01:00\n"
+"POT-Creation-Date: 2026-11-18T06:55:31+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: nexter-extension\n"
@@ -12664,19 +12664,19 @@ msgstr ""
 msgid "Missing attachment ID."
 msgstr ""
 
-#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:103
+#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:107
 msgid "View admin as one of the roles below."
 msgstr ""
 
-#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:126
+#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:130
 msgid "Switch back to "
 msgstr ""
 
-#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:179
+#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:183
 msgid "Administrator"
 msgstr ""
 
-#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:367
+#: include/panel-settings/extensions/nexter-ext-view-admin-role.php:418
 msgid "Switch back to Administrator"
 msgstr ""
 
