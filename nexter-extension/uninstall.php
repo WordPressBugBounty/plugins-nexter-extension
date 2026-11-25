@@ -152,7 +152,7 @@ if ( ! function_exists( 'nxt_cc_uninstall_site' ) ) {
 		if ( $purge ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name, not user input.
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}nexter_consent_log" );
-			foreach ( array( 'nexter_cookie_consent_settings', 'nexter_cookie_consent_cookies', 'nexter_cookie_consent_third_party_domains', 'nexter_ext_consent_db_ver' ) as $option ) {
+			foreach ( array( 'nexter_cookie_consent_settings', 'nexter_cookie_consent_cookies', 'nexter_cookie_consent_third_party_domains', 'nexter_cookie_consent_ignored', 'nexter_ext_consent_db_ver' ) as $option ) {
 				delete_option( $option );
 			}
 		}

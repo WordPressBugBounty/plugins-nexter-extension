@@ -43,7 +43,9 @@
 		var keys = [];
 		try {
 			for ( var i = 0; i < storage.length; i++ ) {
-				keys.push( storage.key( i ) );
+				if ( storage.key( i ) !== THROTTLE_KEY ) { // The scanner's own throttle key is not a site cookie.
+					keys.push( storage.key( i ) );
+				}
 			}
 		} catch ( e ) {
 			// Storage can throw in a locked-down iframe/incognito context — fail silent,

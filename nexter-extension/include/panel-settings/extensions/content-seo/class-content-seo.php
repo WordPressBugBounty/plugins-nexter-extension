@@ -346,6 +346,18 @@ class Nexter_Content_SEO {
 		if ( empty( self::get_options( 'nofollow_comments' ) ) || ! is_string( $html ) || false === strpos( $html, '<a ' ) ) {
 			return $html;
 		}
+		// WP 6.2+: parse tags with the core HTML API instead of a regex.
+		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			$tags = new WP_HTML_Tag_Processor( $html );
+			while ( $tags->next_tag( 'a' ) ) {
+				$rel = $tags->get_attribute( 'rel' );
+				$rel = is_string( $rel ) ? $rel : '';
+				if ( false === stripos( $rel, 'nofollow' ) ) {
+					$tags->set_attribute( 'rel', trim( $rel . ' nofollow ugc' ) );
+				}
+			}
+			return $tags->get_updated_html();
+		}
 		return preg_replace_callback(
 			'/<a\s([^>]+)>/i',
 			static function ( $m ) {

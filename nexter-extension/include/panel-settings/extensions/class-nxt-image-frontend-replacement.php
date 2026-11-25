@@ -412,6 +412,15 @@ class Nxt_Image_Frontend_Replacement {
 	 * @return string
 	 */
 	private function get_attr( $tag, $name ) {
+		// WP 6.2+: read real attributes only, never text inside another attribute's value.
+		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			$p = new WP_HTML_Tag_Processor( $tag );
+			if ( $p->next_tag() ) {
+				$v = $p->get_attribute( $name );
+				return is_string( $v ) ? $v : '';
+			}
+			return '';
+		}
 		if ( preg_match( '/(?<![\w:-])' . preg_quote( $name, '/' ) . '\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $tag, $m ) ) {
 			return '' !== $m[1] ? $m[1] : ( isset( $m[2] ) ? $m[2] : '' );
 		}
@@ -427,6 +436,14 @@ class Nxt_Image_Frontend_Replacement {
 	 * @return string
 	 */
 	private function set_attr( $tag, $name, $value ) {
+		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			$p = new WP_HTML_Tag_Processor( $tag );
+			if ( $p->next_tag() && null !== $p->get_attribute( $name ) ) {
+				$p->set_attribute( $name, $value );
+				return $p->get_updated_html();
+			}
+			return $tag;
+		}
 		$replacement = $name . '="' . esc_attr( $value ) . '"';
 		$done        = preg_replace_callback(
 			'/(?<![\w:-])' . preg_quote( $name, '/' ) . '\s*=\s*(?:"[^"]*"|\'[^\']*\')/i',
@@ -453,7 +470,7 @@ class Nxt_Image_Frontend_Replacement {
 		$tag = str_replace( $full_path, $new_url, $matches[0] );
 		// Replace srcset URLs with optimised versions
 		$tag = preg_replace_callback(
-			'/srcset=["\']([^"\']+)["\']/i',
+			'/srcset=(["\'])([^"\']+)\1/i',
 			array( $this, 'replace_srcset_urls' ),
 			$tag
 		);
@@ -468,11 +485,11 @@ class Nxt_Image_Frontend_Replacement {
 	 */
 	private function optimize_srcset_callback( $matches ) {
 		$tag = $matches[0];
-		if ( preg_match( '/srcset=["\']([^"\']+)["\']/i', $tag, $srcset_match ) ) {
-			$srcset_content = $srcset_match[1];
+		if ( preg_match( '/srcset=(["\'])([^"\']+)\1/i', $tag, $srcset_match ) ) {
+			$srcset_content = $srcset_match[2];
 			if ( preg_match( '/\.(jpg|jpeg|png)(\?|$|\s)/i', $srcset_content ) ) {
 				$tag = preg_replace_callback(
-					'/srcset=["\']([^"\']+)["\']/i',
+					'/srcset=(["\'])([^"\']+)\1/i',
 					array( $this, 'replace_srcset_urls' ),
 					$tag
 				);
@@ -514,7 +531,7 @@ class Nxt_Image_Frontend_Replacement {
 			$original_url = $upload_dir['baseurl'] . '/' . $original_rel_path;
 			$tag          = str_replace( $optimized_url, $original_url, $tag );
 			$tag          = preg_replace_callback(
-				'/srcset=["\']([^"\']+)["\']/i',
+				'/srcset=(["\'])([^"\']+)\1/i',
 				array( $this, 'revert_srcset_urls' ),
 				$tag
 			);
@@ -545,7 +562,7 @@ class Nxt_Image_Frontend_Replacement {
 				$original_url = $upload_dir['baseurl'] . '/' . $original_rel_path;
 				$tag          = str_replace( $optimized_url, $original_url, $tag );
 				$tag          = preg_replace_callback(
-					'/srcset=["\']([^"\']+)["\']/i',
+					'/srcset=(["\'])([^"\']+)\1/i',
 					array( $this, 'revert_srcset_urls' ),
 					$tag
 				);
@@ -562,7 +579,7 @@ class Nxt_Image_Frontend_Replacement {
 	 * @return string
 	 */
 	private function revert_srcset_urls( $matches ) {
-		$srcset      = $matches[1];
+		$srcset      = $matches[2];
 		$parts       = explode( ',', $srcset );
 		$new_parts   = array();
 		$upload_dir  = Nexter_Ext_Image_Upload_Optimization::get_upload_dir();
@@ -596,7 +613,7 @@ class Nxt_Image_Frontend_Replacement {
 			$new_parts[] = $url . $descriptor;
 		}
 
-		return 'srcset="' . implode( ', ', $new_parts ) . '"';
+		return 'srcset=' . $matches[1] . implode( ', ', $new_parts ) . $matches[1];
 	}
 
 	/**
@@ -606,7 +623,7 @@ class Nxt_Image_Frontend_Replacement {
 	 * @return string
 	 */
 	private function replace_srcset_urls( $matches ) {
-		$srcset    = $matches[1];
+		$srcset    = $matches[2];
 		$parts     = explode( ',', $srcset );
 		$new_parts = array();
 		foreach ( $parts as $part ) {
@@ -629,7 +646,7 @@ class Nxt_Image_Frontend_Replacement {
 			}
 			$new_parts[] = $url . $descriptor;
 		}
-		return 'srcset="' . implode( ', ', $new_parts ) . '"';
+		return 'srcset=' . $matches[1] . implode( ', ', $new_parts ) . $matches[1];
 	}
 
 	/**

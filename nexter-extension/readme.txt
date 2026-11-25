@@ -3,7 +3,7 @@ Contributors: posimyththemes, nirmalkavaiya, sagarpatel124
 Tags: seo, security, theme-builder, code-snippet, image-optimizer
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 4.9.1
+Stable tag: 4.9.2
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
@@ -309,8 +309,24 @@ Nexter Extension may connect to external services below only when the related fe
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
 
-= V4.9.1 = 18 November 2026
+= V4.9.2 = 25 November 2026
+- Added : Cookie Consent : new Cookies tab that lists every detected cookie, with a Delete button per cookie and a Scan Now button that rescans the site and removes cookies that are no longer found.
+- Improved : Dashboard : the SEO, Security, Performance, Utilities, Blocks and AI Compatibility screens now load when first opened, so the dashboard opens faster (main script about 40% smaller).
+- Fixed : Content SEO : security fix - the nofollow rule for comment links now reads comment HTML with the WordPress HTML parser instead of a pattern match. A crafted comment link (the text "rel=" inside a title) could be rewritten into live script attributes and run when a moderator opened the comment.
+- Fixed : Image Optimizer : the AVIF/WebP picture rewrite now reads and sets image attributes with the WordPress HTML parser, so text such as "srcset=" inside an alt or title can no longer shift the attribute quotes of an image in post content.
+- Fixed : Image Optimizer : the srcset rewrite for existing optimised images now only matches a srcset whose closing quote equals its opening quote and keeps that quote, so a crafted srcset value in post content can no longer leave live attributes behind.
+- Fixed : Cloudflare Turnstile : the WooCommerce login, registration and lost-password checks are now skipped only when the WooCommerce Turnstile check really ran. Before, any request that merely posted a WooCommerce nonce field skipped the check on the WordPress forms.
+- Fixed : Cloudflare Turnstile : comments sent through the REST API or XML-RPC by visitors who are not logged in are now blocked when the comment form protection is on, since they cannot carry a Turnstile token.
+- Fixed : Code Snippets : the snippet description comment now removes comment-closing marks until none are left, so a doubled mark can no longer close the comment early.
+- Fixed : Rollback Manager : the package URL check now requires the exact downloads.wordpress.org host.
+- Fixed : Content Types : the one-time user field migration no longer allows PHP objects when it reads stored user meta.
 - Fixed : View Admin Role Switcher : an administrator who used "View as" and was later demoted by another admin to the same role could still restore Administrator through the switch-back link. Any role change by another admin (Users list bulk action, user edit screen or REST) now removes the way back.
+- Fixed : Cookie Consent : a cookie deleted from the cookie list no longer comes back on the next scan. Cookies left in the admin's browser by a removed plugin (for example Complianz) were being found again on every scan. A deleted cookie stays hidden until it is added again by hand.
+- Fixed : Theme Builder : templates are no longer readable through the REST API by visitors or users who cannot edit pages.
+- Fixed : Code Snippets : Added an opt-in filter (nexter_php_snippets_respect_file_edit) to block saving PHP snippets while file editing is disabled (DISALLOW_FILE_EDIT). Off by default, so existing sites are unaffected, and a blocked save shows a clear message without disabling the snippet.
+- Fixed : Code Snippets : a PHP snippet that declares a class could stop the save check with a "cannot redeclare class" fatal error; class, interface, trait and enum declarations are now skipped by the eval check like functions.
+- Fixed : Code Snippets : the save check no longer writes its temporary lint file twice, and always restores error reporting, the error handler and output buffering, including when the snippet uses wp_die, exit or sleep.
+- Fixed : Cookie Consent : the consent-record rate limit now counts per visitor and browser, not per IP alone, so one shared IP (office, school) cannot lock out everyone behind it.
 
 = V4.9.0 = 12 November 2026
 - Added : Content Fields : new Content Fields module - create custom post types, taxonomies and field groups with 25 field types, shown on post, term, user profile and comment screens, with a PHP API (nxt_field_value, nxt_print_field) to show values on the frontend.

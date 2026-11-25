@@ -1,4 +1,4 @@
-<?php 
+<?php
 /*
  * Nexter Builder Register Post Type
  *
@@ -39,7 +39,7 @@ if ( ! function_exists( 'nexter_builders_register_post' ) ) {
 			'items_list_navigation' => __( 'Templates list navigation', 'nexter-extension' ),
 			'filter_items_list'     => __( 'Filter templates list', 'nexter-extension' ),
 		);
-		//$builder_switch = get_option('nxt_builder_switcher', false);
+		// $builder_switch = get_option('nxt_builder_switcher', false);
 		$args = array(
 			'label'               => __( 'Post Type', 'nexter-extension' ),
 			'description'         => __( 'Post Type Description', 'nexter-extension' ),
@@ -60,7 +60,6 @@ if ( ! function_exists( 'nexter_builders_register_post' ) ) {
 			'show_in_editor'      => true,
 		);
 		register_post_type( 'nxt_builder', $args );
-
 	}
 	// Priority -10: register before Elementor's own init callback (bound at `init` priority 0),
 	// so the Theme Builder CPT — and its `elementor` post-type support — always exists by the
@@ -68,17 +67,30 @@ if ( ! function_exists( 'nexter_builders_register_post' ) ) {
 	add_action( 'init', 'nexter_builders_register_post', -10 );
 }
 
+// Templates are hidden from visitors on the frontend; keep them out of the REST API too.
+add_filter(
+	'rest_pre_dispatch',
+	function ( $result, $server, $request ) {
+		if ( null !== $result || 0 !== strpos( $request->get_route(), '/wp/v2/nxt_builder' ) || current_user_can( 'edit_pages' ) ) {
+			return $result;
+		}
+		return new WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to access templates.', 'nexter-extension' ), array( 'status' => rest_authorization_required_code() ) );
+	},
+	10,
+	3
+);
+
 function nexter_template_frontend() {
 	if ( is_singular( 'nxt_builder' ) && ! current_user_can( 'edit_posts' ) ) {
 		wp_safe_redirect( home_url(), 301 );
 		die;
 	}
 }
-add_action( 'template_redirect','nexter_template_frontend' );
+add_action( 'template_redirect', 'nexter_template_frontend' );
 
 add_action(
 	'template_redirect',
-	function() {
+	function () {
 		if ( ! is_singular( 'nxt_builder' ) ) {
 			return;
 		}
@@ -97,16 +109,16 @@ add_action(
 		header( 'Content-Type: text/html; charset=utf-8' );
 
 		echo '<!DOCTYPE html><html style="margin-top: 0 !important;">';
-		wp_head(); 
+		wp_head();
 		echo '<body class="nxt-builder-preview-only">';
-	
+
 		// Render the builder content properly
 		if ( ! empty( $post->post_content ) ) {
 			$content = apply_filters( 'the_content', $post->post_content );
 			echo $content;
 		} else {
 			$layout = get_post_meta( $post->ID, 'nxt-hooks-layout-sections', true );
-			echo '<img src="'.esc_url( NEXTER_EXT_URL.'theme-builder/assets/svg/'.esc_attr( $layout ).'.svg' ).'" alt="'.esc_attr( $layout ).'" style="width: 100%;" />';
+			echo '<img src="' . esc_url( NEXTER_EXT_URL . 'theme-builder/assets/svg/' . esc_attr( $layout ) . '.svg' ) . '" alt="' . esc_attr( $layout ) . '" style="width: 100%;" />';
 		}
 		wp_footer();
 		echo '</body></html>';

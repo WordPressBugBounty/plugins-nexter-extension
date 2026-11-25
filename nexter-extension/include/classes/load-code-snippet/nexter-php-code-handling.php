@@ -536,6 +536,11 @@ class Nexter_Builder_Code_Snippets_Executor {
 	 * Check snippet via loopback during save
 	 */
 	public function validate_php_snippet_on_save($post_id, $code) {
+		// Honour DISALLOW_FILE_EDIT: PHP snippets are editable code, so no new PHP is saved while it is set.
+		if ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT && apply_filters( 'nexter_php_snippets_respect_file_edit', false ) ) {
+			return new WP_Error( 'file_edit_disabled', __( 'PHP snippets cannot be saved while file editing is disabled (DISALLOW_FILE_EDIT).', 'nexter-extension' ) );
+		}
+
 		if ( empty( $code ) ) {
 			// Auto-deactivate snippet when no code is provided
 			$this->nexter_deactivate_snippet( $post_id, __( 'Empty code provided', 'nexter-extension' ) );
@@ -619,16 +624,14 @@ class Nexter_Builder_Code_Snippets_Executor {
 		
 		try {
 			$tokens = token_get_all( $test_code );
-			error_reporting( $old_error_reporting );
 		} catch ( ParseError $e ) {
-			error_reporting( $old_error_reporting );
 			return $this->format_parse_error( $e, $code );
 		} catch ( Error $e ) {
-			error_reporting( $old_error_reporting );
 			return $this->format_php_error( $e, $code );
+		} finally {
+			error_reporting( $old_error_reporting );
 		}
-		
-		error_reporting( $old_error_reporting );
+
 		return true;
 	}
 
@@ -862,10 +865,9 @@ class Nexter_Builder_Code_Snippets_Executor {
 		$written = file_put_contents( $temp_file, "<?php\n" . $code );
 		if ( $written === false ) {
 			@unlink( $temp_file );
-			return true; // Skip if write fails
+			return true; // Lint is a best-effort extra layer; token and eval checks still run.
 		}
-		file_put_contents( $temp_file, "<?php\n" . $code );
-		
+
 		/*
 		 * Justification (for WP.org review / Plugin Check):
 		 * This runs `php -l` (LINT / syntax check only — it never executes the snippet) on an
@@ -896,27 +898,24 @@ class Nexter_Builder_Code_Snippets_Executor {
 	 */
 	private function check_syntax_with_eval($code) {
 		// Handle function declarations in syntax checking
-		if ( preg_match( '/function\s+\w+\s*\(/i', $code ) ) {
-			// For function declarations, we'll skip the eval syntax check
-			// since function redeclaration would cause a fatal error
-			// Token and lint checks already handled syntax validation
+		// Named functions and classes are hoisted by eval and would fatal on redeclare; token and lint checks already cover them.
+		if ( preg_match( '/\b(?:function\s+\w+\s*\(|(?:class|interface|trait|enum)\s+\w+)/i', $code ) ) {
 			return true;
 		}
-		
+
 		$old_error_reporting = error_reporting( E_ALL );
-		
+
 		try {
 			// Use eval with a condition that prevents execution
 			eval( 'return false; ' . $code );
 		} catch ( ParseError $e ) {
-			error_reporting( $old_error_reporting );
 			return $this->format_parse_error( $e, $code );
 		} catch ( Error $e ) {
-			error_reporting( $old_error_reporting );
 			return $this->format_php_error( $e, $code );
+		} finally {
+			error_reporting( $old_error_reporting );
 		}
-		
-		error_reporting( $old_error_reporting );
+
 		return true;
 	}
 
@@ -963,9 +962,10 @@ class Nexter_Builder_Code_Snippets_Executor {
 			return true;
 		}
 		
+		$ob_level = ob_get_level();
 		ob_start();
 		$old_error_reporting = error_reporting( E_ALL | E_STRICT );
-		
+
 		// Set execution time limit for testing (5 seconds max)
 		$old_time_limit = ini_get( 'max_execution_time' );
 		if ( function_exists( 'set_time_limit' ) ) {
@@ -1065,21 +1065,6 @@ class Nexter_Builder_Code_Snippets_Executor {
 			// We extract and test callbacks separately because they don't execute until the hook fires
 			$this->test_registered_hooks( $code, $captured_errors );
 			
-			$output = ob_get_clean();
-			
-			// Restore error handler
-			if ( $old_error_handler !== null ) {
-				set_error_handler( $old_error_handler );
-			} else {
-				restore_error_handler();
-			}
-			error_reporting( $old_error_reporting );
-			
-			// Restore time limit
-			if ( function_exists( 'set_time_limit' ) && $old_time_limit !== false ) {
-				@set_time_limit( $old_time_limit );
-			}
-			
 			// If we captured any errors, return them
 			if ( ! empty( $captured_errors ) ) {
 				return $this->format_execution_warnings( $captured_errors, $code );
@@ -1087,40 +1072,10 @@ class Nexter_Builder_Code_Snippets_Executor {
 			
 			return true;
 		} catch ( ParseError $e ) {
-			ob_end_clean();
-			if ( $old_error_handler !== null ) {
-				set_error_handler( $old_error_handler );
-			} else {
-				restore_error_handler();
-			}
-			error_reporting( $old_error_reporting );
-			if ( function_exists( 'set_time_limit' ) && $old_time_limit !== false ) {
-				@set_time_limit( $old_time_limit );
-			}
 			return $this->format_parse_error( $e, $code );
 		} catch ( Error $e ) {
-			ob_end_clean();
-			if ( $old_error_handler !== null ) {
-				set_error_handler( $old_error_handler );
-			} else {
-				restore_error_handler();
-			}
-			error_reporting( $old_error_reporting );
-			if ( function_exists( 'set_time_limit' ) && $old_time_limit !== false ) {
-				@set_time_limit( $old_time_limit );
-			}
 			return $this->format_php_error( $e, $code );
 		} catch ( Exception $e ) {
-			ob_end_clean();
-			if ( $old_error_handler !== null ) {
-				set_error_handler( $old_error_handler );
-			} else {
-				restore_error_handler();
-			}
-			error_reporting( $old_error_reporting );
-			if ( function_exists( 'set_time_limit' ) && $old_time_limit !== false ) {
-				@set_time_limit( $old_time_limit );
-			}
 			return new WP_Error(
 				'execution_error',
 				sprintf(
@@ -1130,9 +1085,23 @@ class Nexter_Builder_Code_Snippets_Executor {
 					$e->getMessage()
 				)
 			);
+		} finally {
+			// One cleanup path for every exit, including the early returns for wp_die/exit/sleep.
+			while ( ob_get_level() > $ob_level ) {
+				ob_end_clean();
+			}
+			if ( $old_error_handler !== null ) {
+				set_error_handler( $old_error_handler );
+			} else {
+				restore_error_handler();
+			}
+			error_reporting( $old_error_reporting );
+			if ( function_exists( 'set_time_limit' ) && $old_time_limit !== false ) {
+				@set_time_limit( $old_time_limit );
+			}
 		}
 	}
-	
+
 	/**
 	 * Build PHP code to initialize callback parameters with default values for isolated testing.
 	 * Parses param list like '$post_id = null' or '$a, $b = 1' and returns e.g. '$post_id = null; $a = null; $b = 1;'
@@ -1326,17 +1295,17 @@ class Nexter_Builder_Code_Snippets_Executor {
 					'error_class' => get_class( $e )
 				];
 			}
+		} finally {
+			if ( $old_error_handler !== null ) {
+				set_error_handler( $old_error_handler );
+			} else {
+				restore_error_handler();
+			}
+			error_reporting( $old_error_reporting );
 		}
-		
+
 		// Merge callback errors into main errors array
 		$captured_errors = array_merge( $captured_errors, $callback_errors );
-		
-		if ( $old_error_handler !== null ) {
-			set_error_handler( $old_error_handler );
-		} else {
-			restore_error_handler();
-		}
-		error_reporting( $old_error_reporting );
 	}
 	
 	/**

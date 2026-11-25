@@ -43,8 +43,8 @@ class Nxt_Cookie_Consent {
 	 *
 	 * @var int
 	 */
-	const RETENTION_BATCH_SIZE   = 500;
-	const RETENTION_BATCHES_MAX  = 20;
+	const RETENTION_BATCH_SIZE  = 500;
+	const RETENTION_BATCHES_MAX = 20;
 
 	/**
 	 * Resolved settings for this request (defaults merged with the stored option).
@@ -88,6 +88,7 @@ class Nxt_Cookie_Consent {
 		add_action( 'wp_ajax_nexter_consent_scan_targets', array( $this, 'ajax_scan_targets' ) );
 		add_action( 'wp_ajax_nexter_consent_manual_cookie', array( $this, 'ajax_manual_cookie' ) );
 		add_action( 'wp_ajax_nexter_consent_delete_cookie', array( $this, 'ajax_delete_cookie' ) );
+		add_action( 'wp_ajax_nexter_consent_list_cookies', array( $this, 'ajax_list_cookies' ) );
 
 		// Cookie Declaration shortcode (PART 7.2) — "a primary path, not a fallback", so it
 		// is registered unconditionally, not only on the frontend: Elementor/Bricks preview
@@ -120,10 +121,7 @@ class Nxt_Cookie_Consent {
 		add_action( 'admin_init', array( $this, 'maybe_dismiss_fallback_notice' ) );
 
 		if ( is_admin() ) {
-			// Registered only — not enqueued. The (not yet built) Cookie Consent admin
-			// screen enqueues this by handle on its own page load for the "Scan Now"
-			// button; registering it here just once avoids every future caller needing
-			// to know the asset path/version.
+			// Enqueued on Nexter dashboard pages for the Cookies tab's "Scan Now" button.
 			add_action( 'admin_enqueue_scripts', array( $this, 'register_scanner_admin_script' ) );
 			return;
 		}
@@ -184,19 +182,28 @@ class Nxt_Cookie_Consent {
 		);
 
 		if ( is_wp_error( $response ) ) {
-			return array( 'services' => array(), 'error' => $response->get_error_message() );
+			return array(
+				'services' => array(),
+				'error'    => $response->get_error_message(),
+			);
 		}
 
 		$html = wp_remote_retrieve_body( $response );
 		if ( '' === $html ) {
-			return array( 'services' => array(), 'error' => __( 'The front page returned an empty response.', 'nexter-extension' ) );
+			return array(
+				'services' => array(),
+				'error'    => __( 'The front page returned an empty response.', 'nexter-extension' ),
+			);
 		}
 
 		// Whole <script>…</script> elements, not just opening tags: the official GTM and Meta
 		// snippets are INLINE and inject the vendor URL at runtime, so the pattern lives in the
 		// body. Matching the tag alone reported a pass while gtm.js and fbevents.js loaded.
 		if ( ! preg_match_all( '/<script\b([^>]*)>(.*?)<\/script>/is', $html, $scripts, PREG_SET_ORDER ) ) {
-			return array( 'services' => array(), 'error' => '' );
+			return array(
+				'services' => array(),
+				'error'    => '',
+			);
 		}
 
 		$live = array();
@@ -238,7 +245,10 @@ class Nxt_Cookie_Consent {
 			}
 		}
 
-		return array( 'services' => array_keys( $found ), 'error' => '' );
+		return array(
+			'services' => array_keys( $found ),
+			'error'    => '',
+		);
 	}
 
 	/**
@@ -302,8 +312,8 @@ class Nxt_Cookie_Consent {
 		// + extraOptionsSave()/nxt_extra_active_deactive() already write there for free.
 		// Keeping a second, disconnected 'switch' inside nexter_cookie_consent_settings
 		// would silently drift from what the dashboard toggle actually controls.
-		$extra_ext              = Nxt_Options::extra_ext();
-		$merged['switch']       = ! empty( $extra_ext['cookie-consent']['switch'] );
+		$extra_ext        = Nxt_Options::extra_ext();
+		$merged['switch'] = ! empty( $extra_ext['cookie-consent']['switch'] );
 
 		return $merged;
 	}
@@ -805,12 +815,12 @@ class Nxt_Cookie_Consent {
 			return;
 		}
 
-		$redaction = ! empty( $this->settings['consent_mode']['ads_data_redaction'] );
+		$redaction   = ! empty( $this->settings['consent_mode']['ads_data_redaction'] );
 		$passthrough = ! empty( $this->settings['consent_mode']['url_passthrough'] );
 
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup, no user input interpolated.
 		echo '<script data-no-optimize="1" data-no-defer="1" data-cfasync="false">' .
-			"window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}" .
+			'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}' .
 			"gtag('consent','default',{" .
 			"'ad_storage':'denied'," .
 			"'ad_user_data':'denied'," .
@@ -1004,72 +1014,432 @@ class Nxt_Cookie_Consent {
 	 */
 	public static function default_cookie_descriptions() {
 		return array(
-			array( 'pattern' => '_ga', 'provider' => 'Google Analytics', 'category' => 'analytics', 'duration' => '2 years', 'purpose' => __( 'Distinguishes individual visitors so visit statistics can be compiled', 'nexter-extension' ) ),
-			array( 'pattern' => '_ga_*', 'provider' => 'Google Analytics', 'category' => 'analytics', 'duration' => '2 years', 'purpose' => __( 'Stores and counts page views for a specific GA4 property', 'nexter-extension' ) ),
-			array( 'pattern' => '_gid', 'provider' => 'Google Analytics', 'category' => 'analytics', 'duration' => '24 hours', 'purpose' => __( 'Distinguishes individual visitors over a single day', 'nexter-extension' ) ),
-			array( 'pattern' => '_gat', 'provider' => 'Google Analytics', 'category' => 'analytics', 'duration' => '1 minute', 'purpose' => __( 'Limits how often data is sent to Google Analytics', 'nexter-extension' ) ),
-			array( 'pattern' => '_gcl_au', 'provider' => 'Google Ads', 'category' => 'marketing', 'duration' => '90 days', 'purpose' => __( 'Stores and tracks ad conversions', 'nexter-extension' ) ),
-			array( 'pattern' => 'NID', 'provider' => 'Google', 'category' => 'marketing', 'duration' => '6 months', 'purpose' => __( 'Remembers Google preferences and is used for advertising and security', 'nexter-extension' ) ),
-			array( 'pattern' => 'IDE', 'provider' => 'Google DoubleClick', 'category' => 'marketing', 'duration' => '13 months (EEA/UK)', 'purpose' => __( 'Measures and reports on advertising performance', 'nexter-extension' ) ),
-			array( 'pattern' => 'FPGCLGS', 'provider' => 'Google', 'category' => 'marketing', 'duration' => '90 days', 'purpose' => __( 'First-party ad conversion measurement', 'nexter-extension' ) ),
-			array( 'pattern' => 'ar_debug', 'provider' => 'Google', 'category' => 'analytics', 'duration' => '90 days', 'purpose' => __( 'Used for debugging analytics and advertising reporting', 'nexter-extension' ) ),
+			array(
+				'pattern'  => '_ga',
+				'provider' => 'Google Analytics',
+				'category' => 'analytics',
+				'duration' => '2 years',
+				'purpose'  => __( 'Distinguishes individual visitors so visit statistics can be compiled', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_ga_*',
+				'provider' => 'Google Analytics',
+				'category' => 'analytics',
+				'duration' => '2 years',
+				'purpose'  => __( 'Stores and counts page views for a specific GA4 property', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_gid',
+				'provider' => 'Google Analytics',
+				'category' => 'analytics',
+				'duration' => '24 hours',
+				'purpose'  => __( 'Distinguishes individual visitors over a single day', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_gat',
+				'provider' => 'Google Analytics',
+				'category' => 'analytics',
+				'duration' => '1 minute',
+				'purpose'  => __( 'Limits how often data is sent to Google Analytics', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_gcl_au',
+				'provider' => 'Google Ads',
+				'category' => 'marketing',
+				'duration' => '90 days',
+				'purpose'  => __( 'Stores and tracks ad conversions', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'NID',
+				'provider' => 'Google',
+				'category' => 'marketing',
+				'duration' => '6 months',
+				'purpose'  => __( 'Remembers Google preferences and is used for advertising and security', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'IDE',
+				'provider' => 'Google DoubleClick',
+				'category' => 'marketing',
+				'duration' => '13 months (EEA/UK)',
+				'purpose'  => __( 'Measures and reports on advertising performance', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'FPGCLGS',
+				'provider' => 'Google',
+				'category' => 'marketing',
+				'duration' => '90 days',
+				'purpose'  => __( 'First-party ad conversion measurement', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'ar_debug',
+				'provider' => 'Google',
+				'category' => 'analytics',
+				'duration' => '90 days',
+				'purpose'  => __( 'Used for debugging analytics and advertising reporting', 'nexter-extension' ),
+			),
 
-			array( 'pattern' => '_fbp', 'provider' => 'Meta', 'category' => 'marketing', 'duration' => '3 months', 'purpose' => __( 'Identifies browsers for advertising and site analytics', 'nexter-extension' ) ),
-			array( 'pattern' => '_fbc', 'provider' => 'Meta', 'category' => 'marketing', 'duration' => '3 months', 'purpose' => __( 'Stores the last ad click that led to the site', 'nexter-extension' ) ),
-			array( 'pattern' => 'fr', 'provider' => 'Meta', 'category' => 'marketing', 'duration' => '3 months', 'purpose' => __( 'Delivers, measures and improves advertising relevance', 'nexter-extension' ) ),
-			array( 'pattern' => 'datr', 'provider' => 'Meta', 'category' => 'necessary', 'duration' => '2 years', 'purpose' => __( 'Identifies the browser for security and integrity purposes', 'nexter-extension' ) ),
+			array(
+				'pattern'  => '_fbp',
+				'provider' => 'Meta',
+				'category' => 'marketing',
+				'duration' => '3 months',
+				'purpose'  => __( 'Identifies browsers for advertising and site analytics', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_fbc',
+				'provider' => 'Meta',
+				'category' => 'marketing',
+				'duration' => '3 months',
+				'purpose'  => __( 'Stores the last ad click that led to the site', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'fr',
+				'provider' => 'Meta',
+				'category' => 'marketing',
+				'duration' => '3 months',
+				'purpose'  => __( 'Delivers, measures and improves advertising relevance', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'datr',
+				'provider' => 'Meta',
+				'category' => 'necessary',
+				'duration' => '2 years',
+				'purpose'  => __( 'Identifies the browser for security and integrity purposes', 'nexter-extension' ),
+			),
 
-			array( 'pattern' => '_hjSessionUser_*', 'provider' => 'Hotjar', 'category' => 'analytics', 'duration' => '1 year', 'purpose' => __( 'Identifies a returning visitor across sessions', 'nexter-extension' ) ),
-			array( 'pattern' => '_hjSession_*', 'provider' => 'Hotjar', 'category' => 'analytics', 'duration' => '30 minutes', 'purpose' => __( 'Holds current session data', 'nexter-extension' ) ),
-			array( 'pattern' => '_hjFirstSeen', 'provider' => 'Hotjar', 'category' => 'analytics', 'duration' => 'Session', 'purpose' => __( "Records whether this is a visitor's first session", 'nexter-extension' ) ),
-			array( 'pattern' => '_hjIncludedInSessionSample', 'provider' => 'Hotjar', 'category' => 'analytics', 'duration' => '2 minutes', 'purpose' => __( 'Determines whether the session is included in sampling', 'nexter-extension' ) ),
-			array( 'pattern' => '_clck', 'provider' => 'Microsoft Clarity', 'category' => 'analytics', 'duration' => '1 year', 'purpose' => __( 'Retains a Clarity user ID and settings', 'nexter-extension' ) ),
-			array( 'pattern' => '_clsk', 'provider' => 'Microsoft Clarity', 'category' => 'analytics', 'duration' => '1 day', 'purpose' => __( 'Combines multiple page views into one session recording', 'nexter-extension' ) ),
-			array( 'pattern' => 'CLID', 'provider' => 'Microsoft Clarity', 'category' => 'analytics', 'duration' => '1 year', 'purpose' => __( 'Identifies the first time Clarity saw this visitor', 'nexter-extension' ) ),
-			array( 'pattern' => 'MUID', 'provider' => 'Microsoft', 'category' => 'marketing', 'duration' => '13 months', 'purpose' => __( 'Identifies unique browsers for advertising and analytics', 'nexter-extension' ) ),
-			array( 'pattern' => '_pk_id*', 'provider' => 'Matomo', 'category' => 'analytics', 'duration' => '13 months', 'purpose' => __( 'Stores a visitor ID', 'nexter-extension' ) ),
-			array( 'pattern' => '_pk_ses*', 'provider' => 'Matomo', 'category' => 'analytics', 'duration' => '30 minutes', 'purpose' => __( 'Stores short-lived session data', 'nexter-extension' ) ),
+			array(
+				'pattern'  => '_hjSessionUser_*',
+				'provider' => 'Hotjar',
+				'category' => 'analytics',
+				'duration' => '1 year',
+				'purpose'  => __( 'Identifies a returning visitor across sessions', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_hjSession_*',
+				'provider' => 'Hotjar',
+				'category' => 'analytics',
+				'duration' => '30 minutes',
+				'purpose'  => __( 'Holds current session data', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_hjFirstSeen',
+				'provider' => 'Hotjar',
+				'category' => 'analytics',
+				'duration' => 'Session',
+				'purpose'  => __( "Records whether this is a visitor's first session", 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_hjIncludedInSessionSample',
+				'provider' => 'Hotjar',
+				'category' => 'analytics',
+				'duration' => '2 minutes',
+				'purpose'  => __( 'Determines whether the session is included in sampling', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_clck',
+				'provider' => 'Microsoft Clarity',
+				'category' => 'analytics',
+				'duration' => '1 year',
+				'purpose'  => __( 'Retains a Clarity user ID and settings', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_clsk',
+				'provider' => 'Microsoft Clarity',
+				'category' => 'analytics',
+				'duration' => '1 day',
+				'purpose'  => __( 'Combines multiple page views into one session recording', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'CLID',
+				'provider' => 'Microsoft Clarity',
+				'category' => 'analytics',
+				'duration' => '1 year',
+				'purpose'  => __( 'Identifies the first time Clarity saw this visitor', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'MUID',
+				'provider' => 'Microsoft',
+				'category' => 'marketing',
+				'duration' => '13 months',
+				'purpose'  => __( 'Identifies unique browsers for advertising and analytics', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_pk_id*',
+				'provider' => 'Matomo',
+				'category' => 'analytics',
+				'duration' => '13 months',
+				'purpose'  => __( 'Stores a visitor ID', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_pk_ses*',
+				'provider' => 'Matomo',
+				'category' => 'analytics',
+				'duration' => '30 minutes',
+				'purpose'  => __( 'Stores short-lived session data', 'nexter-extension' ),
+			),
 
-			array( 'pattern' => 'li_sugr', 'provider' => 'LinkedIn', 'category' => 'marketing', 'duration' => '3 months', 'purpose' => __( 'Browser identifier for probabilistic ad matching', 'nexter-extension' ) ),
-			array( 'pattern' => 'bcookie', 'provider' => 'LinkedIn', 'category' => 'marketing', 'duration' => '1 year', 'purpose' => __( 'Browser identifier used for LinkedIn platform features', 'nexter-extension' ) ),
-			array( 'pattern' => 'lidc', 'provider' => 'LinkedIn', 'category' => 'functional', 'duration' => '1 day', 'purpose' => __( 'Routes requests to the correct LinkedIn data centre', 'nexter-extension' ) ),
-			array( 'pattern' => 'UserMatchHistory', 'provider' => 'LinkedIn', 'category' => 'marketing', 'duration' => '30 days', 'purpose' => __( 'Synchronises the LinkedIn Ads identifier', 'nexter-extension' ) ),
-			array( 'pattern' => '_ttp', 'provider' => 'TikTok', 'category' => 'marketing', 'duration' => '13 months', 'purpose' => __( 'Measures and improves TikTok advertising performance', 'nexter-extension' ) ),
-			array( 'pattern' => '_tt_enable_cookie', 'provider' => 'TikTok', 'category' => 'marketing', 'duration' => '13 months', 'purpose' => __( 'Records whether TikTok pixel cookies may be used', 'nexter-extension' ) ),
-			array( 'pattern' => '_pinterest_ct_ua', 'provider' => 'Pinterest', 'category' => 'marketing', 'duration' => '1 year', 'purpose' => __( 'Groups actions for Pinterest conversion tracking', 'nexter-extension' ) ),
-			array( 'pattern' => '_pin_unauth', 'provider' => 'Pinterest', 'category' => 'marketing', 'duration' => '1 year', 'purpose' => __( 'Groups actions for users who cannot be identified', 'nexter-extension' ) ),
-			array( 'pattern' => 'personalization_id', 'provider' => 'X (Twitter)', 'category' => 'marketing', 'duration' => '2 years', 'purpose' => __( 'Supports advertising personalisation', 'nexter-extension' ) ),
-			array( 'pattern' => 'muc_ads', 'provider' => 'X (Twitter)', 'category' => 'marketing', 'duration' => '2 years', 'purpose' => __( 'Measures advertising performance', 'nexter-extension' ) ),
-			array( 'pattern' => '__hstc', 'provider' => 'HubSpot', 'category' => 'analytics', 'duration' => '6 months', 'purpose' => __( 'Main HubSpot analytics cookie tracking visitors over time', 'nexter-extension' ) ),
-			array( 'pattern' => 'hubspotutk', 'provider' => 'HubSpot', 'category' => 'marketing', 'duration' => '6 months', 'purpose' => __( 'Identifies a visitor and links them to contact records', 'nexter-extension' ) ),
-			array( 'pattern' => '__hssc', 'provider' => 'HubSpot', 'category' => 'analytics', 'duration' => '30 minutes', 'purpose' => __( 'Tracks sessions for HubSpot analytics', 'nexter-extension' ) ),
+			array(
+				'pattern'  => 'li_sugr',
+				'provider' => 'LinkedIn',
+				'category' => 'marketing',
+				'duration' => '3 months',
+				'purpose'  => __( 'Browser identifier for probabilistic ad matching', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'bcookie',
+				'provider' => 'LinkedIn',
+				'category' => 'marketing',
+				'duration' => '1 year',
+				'purpose'  => __( 'Browser identifier used for LinkedIn platform features', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'lidc',
+				'provider' => 'LinkedIn',
+				'category' => 'functional',
+				'duration' => '1 day',
+				'purpose'  => __( 'Routes requests to the correct LinkedIn data centre', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'UserMatchHistory',
+				'provider' => 'LinkedIn',
+				'category' => 'marketing',
+				'duration' => '30 days',
+				'purpose'  => __( 'Synchronises the LinkedIn Ads identifier', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_ttp',
+				'provider' => 'TikTok',
+				'category' => 'marketing',
+				'duration' => '13 months',
+				'purpose'  => __( 'Measures and improves TikTok advertising performance', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_tt_enable_cookie',
+				'provider' => 'TikTok',
+				'category' => 'marketing',
+				'duration' => '13 months',
+				'purpose'  => __( 'Records whether TikTok pixel cookies may be used', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_pinterest_ct_ua',
+				'provider' => 'Pinterest',
+				'category' => 'marketing',
+				'duration' => '1 year',
+				'purpose'  => __( 'Groups actions for Pinterest conversion tracking', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_pin_unauth',
+				'provider' => 'Pinterest',
+				'category' => 'marketing',
+				'duration' => '1 year',
+				'purpose'  => __( 'Groups actions for users who cannot be identified', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'personalization_id',
+				'provider' => 'X (Twitter)',
+				'category' => 'marketing',
+				'duration' => '2 years',
+				'purpose'  => __( 'Supports advertising personalisation', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'muc_ads',
+				'provider' => 'X (Twitter)',
+				'category' => 'marketing',
+				'duration' => '2 years',
+				'purpose'  => __( 'Measures advertising performance', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '__hstc',
+				'provider' => 'HubSpot',
+				'category' => 'analytics',
+				'duration' => '6 months',
+				'purpose'  => __( 'Main HubSpot analytics cookie tracking visitors over time', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'hubspotutk',
+				'provider' => 'HubSpot',
+				'category' => 'marketing',
+				'duration' => '6 months',
+				'purpose'  => __( 'Identifies a visitor and links them to contact records', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '__hssc',
+				'provider' => 'HubSpot',
+				'category' => 'analytics',
+				'duration' => '30 minutes',
+				'purpose'  => __( 'Tracks sessions for HubSpot analytics', 'nexter-extension' ),
+			),
 
-			array( 'pattern' => 'VISITOR_INFO1_LIVE', 'provider' => 'YouTube', 'category' => 'marketing', 'duration' => '6 months', 'purpose' => __( 'Estimates bandwidth and selects the video player interface', 'nexter-extension' ) ),
-			array( 'pattern' => 'YSC', 'provider' => 'YouTube', 'category' => 'marketing', 'duration' => 'Session', 'purpose' => __( 'Records a unique ID for statistics on videos viewed', 'nexter-extension' ) ),
-			array( 'pattern' => 'PREF', 'provider' => 'YouTube', 'category' => 'functional', 'duration' => '8 months', 'purpose' => __( 'Stores video player preferences such as playback settings', 'nexter-extension' ) ),
-			array( 'pattern' => 'vuid', 'provider' => 'Vimeo', 'category' => 'analytics', 'duration' => '2 years', 'purpose' => __( 'Stores viewing history for Vimeo analytics', 'nexter-extension' ) ),
-			array( 'pattern' => 'player', 'provider' => 'Vimeo', 'category' => 'functional', 'duration' => '1 year', 'purpose' => __( 'Stores video player preferences', 'nexter-extension' ) ),
+			array(
+				'pattern'  => 'VISITOR_INFO1_LIVE',
+				'provider' => 'YouTube',
+				'category' => 'marketing',
+				'duration' => '6 months',
+				'purpose'  => __( 'Estimates bandwidth and selects the video player interface', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'YSC',
+				'provider' => 'YouTube',
+				'category' => 'marketing',
+				'duration' => 'Session',
+				'purpose'  => __( 'Records a unique ID for statistics on videos viewed', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'PREF',
+				'provider' => 'YouTube',
+				'category' => 'functional',
+				'duration' => '8 months',
+				'purpose'  => __( 'Stores video player preferences such as playback settings', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'vuid',
+				'provider' => 'Vimeo',
+				'category' => 'analytics',
+				'duration' => '2 years',
+				'purpose'  => __( 'Stores viewing history for Vimeo analytics', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'player',
+				'provider' => 'Vimeo',
+				'category' => 'functional',
+				'duration' => '1 year',
+				'purpose'  => __( 'Stores video player preferences', 'nexter-extension' ),
+			),
 
-			array( 'pattern' => 'wordpress_logged_in_*', 'provider' => 'WordPress', 'category' => 'necessary', 'duration' => 'Session', 'purpose' => __( 'Keeps a logged-in user authenticated', 'nexter-extension' ) ),
-			array( 'pattern' => 'wordpress_sec_*', 'provider' => 'WordPress', 'category' => 'necessary', 'duration' => 'Session', 'purpose' => __( 'Secures the admin area for logged-in users', 'nexter-extension' ) ),
-			array( 'pattern' => 'wp-settings-*', 'provider' => 'WordPress', 'category' => 'functional', 'duration' => '1 year', 'purpose' => __( 'Stores personal admin interface preferences', 'nexter-extension' ) ),
-			array( 'pattern' => 'wordpress_test_cookie', 'provider' => 'WordPress', 'category' => 'necessary', 'duration' => 'Session', 'purpose' => __( 'Checks whether the browser accepts cookies', 'nexter-extension' ) ),
-			array( 'pattern' => 'comment_author_*', 'provider' => 'WordPress', 'category' => 'functional', 'duration' => '1 year', 'purpose' => __( 'Remembers the name entered when leaving a comment', 'nexter-extension' ) ),
-			array( 'pattern' => 'comment_author_email_*', 'provider' => 'WordPress', 'category' => 'functional', 'duration' => '1 year', 'purpose' => __( 'Remembers the email entered when leaving a comment', 'nexter-extension' ) ),
-			array( 'pattern' => 'woocommerce_cart_hash', 'provider' => 'WooCommerce', 'category' => 'necessary', 'duration' => 'Session', 'purpose' => __( 'Detects when the cart contents change', 'nexter-extension' ) ),
-			array( 'pattern' => 'woocommerce_items_in_cart', 'provider' => 'WooCommerce', 'category' => 'necessary', 'duration' => 'Session', 'purpose' => __( 'Detects when the cart contents change', 'nexter-extension' ) ),
-			array( 'pattern' => 'wp_woocommerce_session_*', 'provider' => 'WooCommerce', 'category' => 'necessary', 'duration' => '2 days', 'purpose' => __( "Holds a unique code for each customer's cart and session data", 'nexter-extension' ) ),
-			array( 'pattern' => 'woocommerce_recently_viewed', 'provider' => 'WooCommerce', 'category' => 'functional', 'duration' => 'Session', 'purpose' => __( 'Powers the recently viewed products widget', 'nexter-extension' ) ),
-			array( 'pattern' => 'wp-wpml_current_language', 'provider' => 'WPML', 'category' => 'functional', 'duration' => '1 day', 'purpose' => __( 'Remembers the selected site language', 'nexter-extension' ) ),
-			array( 'pattern' => 'pll_language', 'provider' => 'Polylang', 'category' => 'functional', 'duration' => '1 year', 'purpose' => __( 'Remembers the selected site language', 'nexter-extension' ) ),
-			array( 'pattern' => 'nexter_consent', 'provider' => 'Nexter', 'category' => 'necessary', 'duration' => '12 months (configurable)', 'purpose' => __( 'Stores this visitor\'s cookie consent choices so the banner is not shown again', 'nexter-extension' ) ),
+			array(
+				'pattern'  => 'wordpress_logged_in_*',
+				'provider' => 'WordPress',
+				'category' => 'necessary',
+				'duration' => 'Session',
+				'purpose'  => __( 'Keeps a logged-in user authenticated', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'wordpress_sec_*',
+				'provider' => 'WordPress',
+				'category' => 'necessary',
+				'duration' => 'Session',
+				'purpose'  => __( 'Secures the admin area for logged-in users', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'wp-settings-*',
+				'provider' => 'WordPress',
+				'category' => 'functional',
+				'duration' => '1 year',
+				'purpose'  => __( 'Stores personal admin interface preferences', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'wordpress_test_cookie',
+				'provider' => 'WordPress',
+				'category' => 'necessary',
+				'duration' => 'Session',
+				'purpose'  => __( 'Checks whether the browser accepts cookies', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'comment_author_*',
+				'provider' => 'WordPress',
+				'category' => 'functional',
+				'duration' => '1 year',
+				'purpose'  => __( 'Remembers the name entered when leaving a comment', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'comment_author_email_*',
+				'provider' => 'WordPress',
+				'category' => 'functional',
+				'duration' => '1 year',
+				'purpose'  => __( 'Remembers the email entered when leaving a comment', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'woocommerce_cart_hash',
+				'provider' => 'WooCommerce',
+				'category' => 'necessary',
+				'duration' => 'Session',
+				'purpose'  => __( 'Detects when the cart contents change', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'woocommerce_items_in_cart',
+				'provider' => 'WooCommerce',
+				'category' => 'necessary',
+				'duration' => 'Session',
+				'purpose'  => __( 'Detects when the cart contents change', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'wp_woocommerce_session_*',
+				'provider' => 'WooCommerce',
+				'category' => 'necessary',
+				'duration' => '2 days',
+				'purpose'  => __( "Holds a unique code for each customer's cart and session data", 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'woocommerce_recently_viewed',
+				'provider' => 'WooCommerce',
+				'category' => 'functional',
+				'duration' => 'Session',
+				'purpose'  => __( 'Powers the recently viewed products widget', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'wp-wpml_current_language',
+				'provider' => 'WPML',
+				'category' => 'functional',
+				'duration' => '1 day',
+				'purpose'  => __( 'Remembers the selected site language', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'pll_language',
+				'provider' => 'Polylang',
+				'category' => 'functional',
+				'duration' => '1 year',
+				'purpose'  => __( 'Remembers the selected site language', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'nexter_consent',
+				'provider' => 'Nexter',
+				'category' => 'necessary',
+				'duration' => '12 months (configurable)',
+				'purpose'  => __( 'Stores this visitor\'s cookie consent choices so the banner is not shown again', 'nexter-extension' ),
+			),
 
-			array( 'pattern' => '__stripe_mid', 'provider' => 'Stripe', 'category' => 'necessary', 'duration' => '1 year', 'purpose' => __( 'Fraud prevention for payment processing', 'nexter-extension' ) ),
-			array( 'pattern' => '__stripe_sid', 'provider' => 'Stripe', 'category' => 'necessary', 'duration' => '30 minutes', 'purpose' => __( 'Fraud prevention during a checkout session', 'nexter-extension' ) ),
-			array( 'pattern' => '_GRECAPTCHA', 'provider' => 'Google reCAPTCHA', 'category' => 'necessary', 'duration' => '6 months', 'purpose' => __( 'Distinguishes humans from bots to protect forms', 'nexter-extension' ) ),
-			array( 'pattern' => '__cf_bm', 'provider' => 'Cloudflare', 'category' => 'necessary', 'duration' => '30 minutes', 'purpose' => __( 'Distinguishes humans from bots for security', 'nexter-extension' ) ),
-			array( 'pattern' => 'cf_clearance', 'provider' => 'Cloudflare', 'category' => 'necessary', 'duration' => '1 year', 'purpose' => __( 'Records that a visitor passed a security challenge', 'nexter-extension' ) ),
-			array( 'pattern' => 'PHPSESSID', 'provider' => 'PHP', 'category' => 'necessary', 'duration' => 'Session', 'purpose' => __( 'Maintains server-side session state', 'nexter-extension' ) ),
+			array(
+				'pattern'  => '__stripe_mid',
+				'provider' => 'Stripe',
+				'category' => 'necessary',
+				'duration' => '1 year',
+				'purpose'  => __( 'Fraud prevention for payment processing', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '__stripe_sid',
+				'provider' => 'Stripe',
+				'category' => 'necessary',
+				'duration' => '30 minutes',
+				'purpose'  => __( 'Fraud prevention during a checkout session', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '_GRECAPTCHA',
+				'provider' => 'Google reCAPTCHA',
+				'category' => 'necessary',
+				'duration' => '6 months',
+				'purpose'  => __( 'Distinguishes humans from bots to protect forms', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => '__cf_bm',
+				'provider' => 'Cloudflare',
+				'category' => 'necessary',
+				'duration' => '30 minutes',
+				'purpose'  => __( 'Distinguishes humans from bots for security', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'cf_clearance',
+				'provider' => 'Cloudflare',
+				'category' => 'necessary',
+				'duration' => '1 year',
+				'purpose'  => __( 'Records that a visitor passed a security challenge', 'nexter-extension' ),
+			),
+			array(
+				'pattern'  => 'PHPSESSID',
+				'provider' => 'PHP',
+				'category' => 'necessary',
+				'duration' => 'Session',
+				'purpose'  => __( 'Maintains server-side session state', 'nexter-extension' ),
+			),
 		);
 	}
 
@@ -1109,7 +1479,7 @@ class Nxt_Cookie_Consent {
 
 		$own = self::cookie_name();
 		if ( ! isset( $stored[ $own ] ) ) {
-			$seed            = self::match_starter_description( 'nexter_consent' );
+			$seed           = self::match_starter_description( 'nexter_consent' );
 			$stored[ $own ] = array(
 				'type'     => 'cookie',
 				'provider' => $seed['provider'],
@@ -1133,6 +1503,9 @@ class Nxt_Cookie_Consent {
 	 */
 	const DOMAINS_OPTION = 'nexter_cookie_consent_third_party_domains';
 
+	/** Names the admin deleted; scans skip them since leftover browser cookies would re-add them. */
+	const IGNORED_OPTION = 'nexter_cookie_consent_ignored';
+
 	/**
 	 * Merges freshly detected names into the stored declaration (PART 3.3). An admin's
 	 * manual edit (`edited => true`) is never overwritten by a re-scan (PART 3.4/QA 10.7)
@@ -1147,8 +1520,10 @@ class Nxt_Cookie_Consent {
 	 * @return void
 	 */
 	private static function record_scan_results( $names, $source, $type = 'cookie', $prune = false ) {
-		$stored = self::get_declared_cookies();
-		$now    = current_time( 'mysql', true );
+		$stored  = self::get_declared_cookies();
+		$now     = current_time( 'mysql', true );
+		$ignored = (array) get_option( self::IGNORED_OPTION, array() );
+		$names   = array_values( array_diff( $names, $ignored ) );
 
 		// Full rescan: drop unedited scanned entries of this type that were not found again.
 		if ( $prune ) {
@@ -1272,30 +1647,65 @@ class Nxt_Cookie_Consent {
 		}
 		check_ajax_referer( 'nxt-cookie-consent-scanner', 'nonce' );
 
-		$targets = array( array( 'label' => __( 'Home', 'nexter-extension' ), 'url' => home_url( '/' ) ) );
+		$targets = array(
+			array(
+				'label' => __( 'Home', 'nexter-extension' ),
+				'url'   => home_url( '/' ),
+			),
+		);
 
-		$latest_post = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 1, 'post_status' => 'publish', 'fields' => 'ids' ) );
+		$latest_post = get_posts(
+			array(
+				'post_type'      => 'post',
+				'posts_per_page' => 1,
+				'post_status'    => 'publish',
+				'fields'         => 'ids',
+			)
+		);
 		if ( ! empty( $latest_post ) ) {
-			$targets[] = array( 'label' => __( 'Latest post', 'nexter-extension' ), 'url' => get_permalink( $latest_post[0] ) );
+			$targets[] = array(
+				'label' => __( 'Latest post', 'nexter-extension' ),
+				'url'   => get_permalink( $latest_post[0] ),
+			);
 		}
 
-		$latest_page = get_posts( array( 'post_type' => 'page', 'posts_per_page' => 1, 'post_status' => 'publish', 'fields' => 'ids' ) );
+		$latest_page = get_posts(
+			array(
+				'post_type'      => 'page',
+				'posts_per_page' => 1,
+				'post_status'    => 'publish',
+				'fields'         => 'ids',
+			)
+		);
 		if ( ! empty( $latest_page ) ) {
-			$targets[] = array( 'label' => __( 'A page', 'nexter-extension' ), 'url' => get_permalink( $latest_page[0] ) );
+			$targets[] = array(
+				'label' => __( 'A page', 'nexter-extension' ),
+				'url'   => get_permalink( $latest_page[0] ),
+			);
 		}
 
 		if ( function_exists( 'wc_get_page_id' ) ) {
-			foreach ( array( 'shop' => __( 'Shop', 'nexter-extension' ), 'cart' => __( 'Cart', 'nexter-extension' ), 'checkout' => __( 'Checkout', 'nexter-extension' ) ) as $slug => $label ) {
+			foreach ( array(
+				'shop'     => __( 'Shop', 'nexter-extension' ),
+				'cart'     => __( 'Cart', 'nexter-extension' ),
+				'checkout' => __( 'Checkout', 'nexter-extension' ),
+			) as $slug => $label ) {
 				$page_id = wc_get_page_id( $slug );
 				if ( $page_id && $page_id > 0 ) {
-					$targets[] = array( 'label' => $label, 'url' => get_permalink( $page_id ) );
+					$targets[] = array(
+						'label' => $label,
+						'url'   => get_permalink( $page_id ),
+					);
 				}
 			}
 		}
 
 		$contact = get_page_by_path( 'contact' );
 		if ( $contact ) {
-			$targets[] = array( 'label' => __( 'Contact', 'nexter-extension' ), 'url' => get_permalink( $contact ) );
+			$targets[] = array(
+				'label' => __( 'Contact', 'nexter-extension' ),
+				'url'   => get_permalink( $contact ),
+			);
 		}
 
 		wp_send_json_success( array( 'targets' => $targets ) );
@@ -1342,7 +1752,32 @@ class Nxt_Cookie_Consent {
 		);
 
 		update_option( self::COOKIES_OPTION, $stored, false );
+		update_option( self::IGNORED_OPTION, array_values( array_diff( (array) get_option( self::IGNORED_OPTION, array() ), array( $name ) ) ), false );
 		wp_send_json_success( array( 'cookie' => $stored[ $name ] ) );
+	}
+
+	/**
+	 * Declared cookies for the dashboard's Cookies tab.
+	 *
+	 * @return void
+	 */
+	public function ajax_list_cookies() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Forbidden', 'nexter-extension' ) ), 403 );
+		}
+		check_ajax_referer( 'nxt-cookie-consent-scanner', 'nonce' );
+
+		$rows = array();
+		foreach ( self::get_declared_cookies() as $name => $row ) {
+			$rows[] = array(
+				'name'     => (string) $name,
+				'type'     => isset( $row['type'] ) ? $row['type'] : 'cookie',
+				'category' => isset( $row['category'] ) ? $row['category'] : 'unclassified',
+				'purpose'  => isset( $row['purpose'] ) ? $row['purpose'] : '',
+				'own'      => self::cookie_name() === $name,
+			);
+		}
+		wp_send_json_success( array( 'cookies' => $rows ) );
 	}
 
 	/**
@@ -1366,6 +1801,12 @@ class Nxt_Cookie_Consent {
 		$stored = self::get_declared_cookies();
 		unset( $stored[ $name ] );
 		update_option( self::COOKIES_OPTION, $stored, false );
+
+		if ( self::cookie_name() !== $name ) {
+			$ignored   = (array) get_option( self::IGNORED_OPTION, array() );
+			$ignored[] = $name;
+			update_option( self::IGNORED_OPTION, array_slice( array_values( array_unique( $ignored ) ), -500 ), false );
+		}
 
 		wp_send_json_success();
 	}
@@ -1492,7 +1933,7 @@ class Nxt_Cookie_Consent {
 		}
 
 		// Rate limit before the nonce check so failed and forged attempts count too.
-		if ( self::rate_limit_hit( md5( $this->visitor_ip() ) ) > self::RATE_LIMIT_PER_MINUTE ) {
+		if ( self::rate_limit_hit( md5( $this->visitor_ip() . '|' . ( isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '' ) ) ) > self::RATE_LIMIT_PER_MINUTE ) {
 			wp_send_json_error( array( 'message' => __( 'Rate limited', 'nexter-extension' ) ), 429 );
 		}
 
@@ -1515,7 +1956,7 @@ class Nxt_Cookie_Consent {
 		}
 
 		global $wpdb;
-		$table = $wpdb->prefix . 'nexter_consent_log';
+		$table    = $wpdb->prefix . 'nexter_consent_log';
 		$inserted = $wpdb->insert(
 			$table,
 			array(
@@ -1534,10 +1975,21 @@ class Nxt_Cookie_Consent {
 		// insert() returns false on a missing table or a failed write. Answering logged:true
 		// regardless reported proof of consent that was never stored.
 		if ( false === $inserted ) {
-			wp_send_json_error( array( 'message' => __( 'Consent record could not be saved', 'nexter-extension' ), 'logged' => false ), 500 );
+			wp_send_json_error(
+				array(
+					'message' => __( 'Consent record could not be saved', 'nexter-extension' ),
+					'logged'  => false,
+				),
+				500
+			);
 		}
 
-		wp_send_json_success( array( 'logged' => true, 'consent_id' => $consent_id ) );
+		wp_send_json_success(
+			array(
+				'logged'     => true,
+				'consent_id' => $consent_id,
+			)
+		);
 	}
 
 	/**
@@ -1658,7 +2110,7 @@ class Nxt_Cookie_Consent {
 		// (and the IPs in them) already stored must still age out, or turning recording off
 		// froze them in place forever — the opposite of what an admin switching it off wants.
 		global $wpdb;
-		$table    = $wpdb->prefix . 'nexter_consent_log';
+		$table          = $wpdb->prefix . 'nexter_consent_log';
 		$retention_days = (int) $this->settings['records']['retention'];
 		if ( $retention_days < 1 ) {
 			return;
@@ -1827,14 +2279,14 @@ class Nxt_Cookie_Consent {
 		);
 
 		$gtm_rule_action = self::gtm_rule_action( $settings );
-		$checks[] = array(
+		$checks[]        = array(
 			'id'      => 'consent_mode_gtm_alignment',
 			'label'   => __( 'Google Consent Mode / GTM alignment', 'nexter-extension' ),
 			'status'  => 'unavailable',
 			'message' => __( 'Consent Mode not enabled — nothing to check.', 'nexter-extension' ),
 		);
 		if ( ! empty( $settings['consent_mode']['enabled'] ) ) {
-			$is_gtm_path = 'gtm' === $settings['consent_mode']['mode'];
+			$is_gtm_path   = 'gtm' === $settings['consent_mode']['mode'];
 			$misconfigured = $is_gtm_path && 'never' !== $gtm_rule_action;
 			// QA 9.6: "GTM blocked while Consent Mode is on GTM path" is a misconfiguration
 			// that breaks tracking entirely — flagged even though the engine's own runtime
@@ -1862,7 +2314,7 @@ class Nxt_Cookie_Consent {
 				: __( 'Expired consent records are purged on schedule.', 'nexter-extension' ),
 		);
 
-		$rivals = self::detect_conflicting_plugins();
+		$rivals   = self::detect_conflicting_plugins();
 		$checks[] = array(
 			'id'      => 'competing_consent_plugin',
 			'label'   => __( 'No other cookie-consent plugin active', 'nexter-extension' ),
@@ -1925,9 +2377,22 @@ class Nxt_Cookie_Consent {
 	 * @return array{found:bool,error:string,dom:?DOMDocument,banner:?DOMElement,modal:?DOMElement}
 	 */
 	private static function inspect_banner_markup() {
-		$out = array( 'found' => false, 'error' => '', 'dom' => null, 'banner' => null, 'modal' => null );
+		$out = array(
+			'found'  => false,
+			'error'  => '',
+			'dom'    => null,
+			'banner' => null,
+			'modal'  => null,
+		);
 
-		$response = wp_remote_get( home_url( '/' ), array( 'timeout' => 10, 'cookies' => array(), 'sslverify' => true ) );
+		$response = wp_remote_get(
+			home_url( '/' ),
+			array(
+				'timeout'   => 10,
+				'cookies'   => array(),
+				'sslverify' => true,
+			)
+		);
 		if ( is_wp_error( $response ) ) {
 			$out['error'] = $response->get_error_message();
 			return $out;
@@ -2063,7 +2528,7 @@ class Nxt_Cookie_Consent {
 	 * @return array
 	 */
 	private static function check_unclassified_cookies() {
-		$base = array(
+		$base      = array(
 			'id'    => 'unclassified_cookies',
 			'label' => __( 'All detected cookies have a category and purpose', 'nexter-extension' ),
 		);
@@ -2160,8 +2625,8 @@ class Nxt_Cookie_Consent {
 		// overrides it from the shared nexter_extra_ext_options tree (see its own comment).
 		// Accepting it from $input here would let this option silently disagree with what
 		// the dashboard toggle actually shows.
-		$out['preset']         = in_array( ( $input['preset'] ?? '' ), array( 'simple', 'balanced', 'strict' ), true ) ? $input['preset'] : $defaults['preset'];
-		$out['reprompt_days']  = isset( $input['reprompt_days'] ) ? max( 1, absint( $input['reprompt_days'] ) ) : $defaults['reprompt_days'];
+		$out['preset']        = in_array( ( $input['preset'] ?? '' ), array( 'simple', 'balanced', 'strict' ), true ) ? $input['preset'] : $defaults['preset'];
+		$out['reprompt_days'] = isset( $input['reprompt_days'] ) ? max( 1, absint( $input['reprompt_days'] ) ) : $defaults['reprompt_days'];
 
 		if ( ! empty( $input['categories'] ) && is_array( $input['categories'] ) ) {
 			foreach ( self::CATEGORY_IDS as $id ) {
@@ -2186,10 +2651,10 @@ class Nxt_Cookie_Consent {
 		}
 
 		if ( ! empty( $input['records'] ) && is_array( $input['records'] ) ) {
-			$out['records']['enabled']   = ! empty( $input['records']['enabled'] );
-			$out['records']['ip_mode']   = in_array( ( $input['records']['ip_mode'] ?? '' ), array( 'none', 'truncated', 'hashed', 'full' ), true ) ? $input['records']['ip_mode'] : $defaults['records']['ip_mode'];
-			$out['records']['store_ua']  = ! empty( $input['records']['store_ua'] );
-			$out['records']['retention'] = isset( $input['records']['retention'] ) ? min( 3650, max( 1, absint( $input['records']['retention'] ) ) ) : $defaults['records']['retention'];
+			$out['records']['enabled']             = ! empty( $input['records']['enabled'] );
+			$out['records']['ip_mode']             = in_array( ( $input['records']['ip_mode'] ?? '' ), array( 'none', 'truncated', 'hashed', 'full' ), true ) ? $input['records']['ip_mode'] : $defaults['records']['ip_mode'];
+			$out['records']['store_ua']            = ! empty( $input['records']['store_ua'] );
+			$out['records']['retention']           = isset( $input['records']['retention'] ) ? min( 3650, max( 1, absint( $input['records']['retention'] ) ) ) : $defaults['records']['retention'];
 			$out['records']['delete_on_uninstall'] = ! empty( $input['records']['delete_on_uninstall'] );
 		}
 
@@ -2199,12 +2664,12 @@ class Nxt_Cookie_Consent {
 		}
 
 		if ( ! empty( $input['consent_mode'] ) && is_array( $input['consent_mode'] ) ) {
-			$cm = $input['consent_mode'];
+			$cm                                        = $input['consent_mode'];
 			$out['consent_mode']['enabled']            = ! empty( $cm['enabled'] );
-			$out['consent_mode']['mode']                = in_array( ( $cm['mode'] ?? '' ), array( 'gtag', 'gtm' ), true ) ? $cm['mode'] : $defaults['consent_mode']['mode'];
-			$out['consent_mode']['gtag_ids']            = isset( $cm['gtag_ids'] ) ? array_map( 'sanitize_text_field', (array) $cm['gtag_ids'] ) : array();
-			$out['consent_mode']['url_passthrough']     = ! empty( $cm['url_passthrough'] );
-			$out['consent_mode']['ads_data_redaction']  = ! empty( $cm['ads_data_redaction'] );
+			$out['consent_mode']['mode']               = in_array( ( $cm['mode'] ?? '' ), array( 'gtag', 'gtm' ), true ) ? $cm['mode'] : $defaults['consent_mode']['mode'];
+			$out['consent_mode']['gtag_ids']           = isset( $cm['gtag_ids'] ) ? array_map( 'sanitize_text_field', (array) $cm['gtag_ids'] ) : array();
+			$out['consent_mode']['url_passthrough']    = ! empty( $cm['url_passthrough'] );
+			$out['consent_mode']['ads_data_redaction'] = ! empty( $cm['ads_data_redaction'] );
 		}
 
 		// Config version bumps ONLY on the documented triggers (PART 1.6) — never on cosmetic
@@ -2336,14 +2801,14 @@ class Nxt_Cookie_Consent {
 
 		$atts = shortcode_atts(
 			array(
-				'source'     => 'both', // scanned|manual|both
-				'category'   => '', // comma-separated category ids, empty = all
-				'layout'     => 'table', // table|list|cards|accordion
-				'group_by'   => 'category', // category|provider|none
-				'columns'    => 'name,provider,purpose,duration,category',
-				'sort'       => 'name', // name|provider|category
-				'show_meta'  => 'yes',
-				'empty_text' => '',
+				'source'        => 'both', // scanned|manual|both
+				'category'      => '', // comma-separated category ids, empty = all
+				'layout'        => 'table', // table|list|cards|accordion
+				'group_by'      => 'category', // category|provider|none
+				'columns'       => 'name,provider,purpose,duration,category',
+				'sort'          => 'name', // name|provider|category
+				'show_meta'     => 'yes',
+				'empty_text'    => '',
 				// The group title used to be a hardcoded <h4>, which broke heading order on
 				// any policy page whose previous heading was h1/h2 (WCAG 1.3.1). The caller
 				// knows its own outline; we do not. Default stays h4 so existing pages do
@@ -2367,10 +2832,12 @@ class Nxt_Cookie_Consent {
 			return '<p class="nxt-cookie-declaration-empty">' . esc_html( $empty_text ) . '</p>';
 		}
 
-		$columns = array_values( array_intersect(
-			array_map( 'trim', explode( ',', $atts['columns'] ) ),
-			array( 'name', 'provider', 'purpose', 'duration', 'category', 'type' )
-		) );
+		$columns = array_values(
+			array_intersect(
+				array_map( 'trim', explode( ',', $atts['columns'] ) ),
+				array( 'name', 'provider', 'purpose', 'duration', 'category', 'type' )
+			)
+		);
 		if ( empty( $columns ) ) {
 			$columns = array( 'name', 'provider', 'purpose', 'duration', 'category' );
 		}
@@ -2450,8 +2917,8 @@ class Nxt_Cookie_Consent {
 
 		$groups = array();
 		foreach ( $rows as $name => $row ) {
-			$key = 'provider' === $group_by ? ( $row['provider'] ?: __( 'Unknown provider', 'nexter-extension' ) ) : $row['category'];
-			$label = 'category' === $group_by ? ( $labels[ $key ] ?? $key ) : $key;
+			$key                       = 'provider' === $group_by ? ( $row['provider'] ?: __( 'Unknown provider', 'nexter-extension' ) ) : $row['category'];
+			$label                     = 'category' === $group_by ? ( $labels[ $key ] ?? $key ) : $key;
 			$groups[ $label ][ $name ] = $row;
 		}
 
@@ -2869,8 +3336,8 @@ class Nxt_Cookie_Consent {
 
 		$categories = $this->public_categories();
 
-		$title  = __( 'We use cookies', 'nexter-extension' );
-		$body   = __( 'We use cookies to improve your experience. Choose which categories you are comfortable with.', 'nexter-extension' );
+		$title = __( 'We use cookies', 'nexter-extension' );
+		$body  = __( 'We use cookies to improve your experience. Choose which categories you are comfortable with.', 'nexter-extension' );
 		// Wording mirrors the Nexter Blocks banner's defaults on purpose (Accept All / Reject All /
 		// Customize / Save preferences): a visitor must not see the labels change when the block is
 		// deactivated and this fallback takes over. Change both together.

@@ -2,7 +2,7 @@
 /**
  * Page-Specific Code Handler
  * Handles content-based code snippet execution for posts, pages, and archives
- * 
+ *
  * @since 1.0.0
  * @package Nexter Extensions
  */
@@ -42,7 +42,7 @@ class Nexter_Page_Specific_Code_Handler {
 		'after_x_executed'   => array(),
 		'after_x_last_queue' => array(),
 	);
-	
+
 	/**
 	 * Get instance
 	 */
@@ -59,78 +59,79 @@ class Nexter_Page_Specific_Code_Handler {
 	 * Using WordPress core hooks for better compatibility with live sites
 	 */
 	public static function get_page_specific_location_hooks() {
-		return [
+		return array(
 			// Page-Specific - Page, Post, Custom Post Type
 			'insert_before_post'      => 'the_post', // Hook into the_post action for proper post element insertion
 			'insert_after_post'       => 'the_content', // Hook into the_content filter for proper post element insertion
 			'insert_before_content'   => 'the_content',
 			'insert_after_content'    => 'the_content',
-			
+
 			// Paragraph-level insertions (handled specially through content filter)
 			'insert_before_paragraph' => 'the_content',
 			'insert_after_paragraph'  => 'the_content',
-			
+
 			// Archive-specific locations - use template_redirect for better timing
 			'insert_before_excerpt'   => 'template_redirect',
 			'insert_after_excerpt'    => 'template_redirect',
 			'between_posts'           => 'template_redirect',
 			'before_post'             => 'template_redirect',
 			'after_post'              => 'template_redirect',
-		];
+		);
 	}
 
 	/**
 	 * Get advanced content insertion locations
 	 */
 	public static function get_advanced_content_locations() {
-		return [
+		return array(
 			'insert_after_words',
-			'insert_every_words', 
+			'insert_every_words',
 			'insert_middle_content',
 			'insert_after_25',
-			'insert_after_33', 
+			'insert_after_33',
 			'insert_after_66',
 			'insert_after_75',
-			'insert_after_80'
-		];
+			'insert_after_80',
+		);
 	}
 
 	/**
 	 * Check if location is page-specific
 	 */
-	public static function is_page_specific_location($location) {
+	public static function is_page_specific_location( $location ) {
 		$page_locations     = array_keys( self::get_page_specific_location_hooks() );
 		$advanced_locations = self::get_advanced_content_locations();
-		$archive_locations  = self::is_archive_based_location( $location ) ? [$location] : [];
+		$archive_locations  = self::is_archive_based_location( $location ) ? array( $location ) : array();
 		return in_array( $location, array_merge( $page_locations, $advanced_locations, $archive_locations ) );
 	}
 
 	/**
 	 * Check if location is advanced content location
 	 */
-	public static function is_advanced_content_location($location) {
+	public static function is_advanced_content_location( $location ) {
 		return in_array( $location, self::get_advanced_content_locations() );
 	}
 
 	/**
 	 * Check if location is content-based (uses the_content filter)
 	 */
-	public static function is_content_based_location($location) {
-		$content_locations = [
+	public static function is_content_based_location( $location ) {
+		$content_locations = array(
 			'insert_before_content',
-			'insert_after_content', 
+			'insert_after_content',
 			'insert_before_paragraph',
-			'insert_after_paragraph'
-		];
+			'insert_after_paragraph',
+		);
 		return in_array( $location, $content_locations );
 	}
 
 	/**
 	 * Check if location is excerpt-based (uses get_the_excerpt filter) - DEPRECATED
 	 * These are now handled as archive-based locations
+	 *
 	 * @deprecated No longer used - excerpt locations moved to archive-based
 	 */
-	public static function is_excerpt_based_location($location) {
+	public static function is_excerpt_based_location( $location ) {
 		// All excerpt locations are now archive-based
 		return false;
 	}
@@ -139,34 +140,34 @@ class Nexter_Page_Specific_Code_Handler {
 	 * Check if location is post-based (uses the_post action) - FOR SINGULAR PAGES ONLY
 	 * Archive post locations are now handled as archive-based
 	 */
-	public static function is_post_based_location($location) {
-		$post_locations = [
+	public static function is_post_based_location( $location ) {
+		$post_locations = array(
 			'insert_before_post',  // Singular page "insert before post"
-			'insert_after_post'    // Singular page "insert after post"
-		];
+			'insert_after_post',    // Singular page "insert after post"
+		);
 		return in_array( $location, $post_locations );
 	}
 
 	/**
 	 * Check if location is archive-based (requires archive pages)
 	 */
-	public static function is_archive_based_location($location) {
+	public static function is_archive_based_location( $location ) {
 		$archive_locations = array(
 			'insert_before_excerpt',
 			'insert_after_excerpt',
 			'between_posts',
 			'before_post',
 			'before_x_post',
-			'after_x_post'
+			'after_x_post',
 		);
-		
+
 		return in_array( $location, $archive_locations );
 	}
 
 	/**
 	 * Handle content insertion based on location
 	 */
-	private static function handle_content_insertion($content, $insert_content, $location, $snippet_id) {
+	private static function handle_content_insertion( $content, $insert_content, $location, $snippet_id ) {
 		if ( self::is_advanced_content_location( $location ) ) {
 			return self::insert_content_at_advanced_location( $content, $insert_content, $location, $snippet_id );
 		}
@@ -188,21 +189,21 @@ class Nexter_Page_Specific_Code_Handler {
 				$insert_content = ob_get_clean();
 			}
 		}
-		
+
 		switch ( $location ) {
 			case 'insert_before_content':
 				return $insert_content . $content;
-				
+
 			case 'insert_after_content':
 			case 'insert_after_post':
 				return $content . $insert_content;
-				
+
 			case 'insert_before_paragraph':
 				return self::insert_before_first_paragraph( $content, $insert_content );
-				
+
 			case 'insert_after_paragraph':
 				return self::insert_after_first_paragraph( $content, $insert_content );
-				
+
 			default:
 				return $content;
 		}
@@ -211,35 +212,35 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Get enqueue hook for page-specific locations
 	 */
-	public static function get_page_specific_enqueue_hook($location) {
+	public static function get_page_specific_enqueue_hook( $location ) {
 		$frontend_header_locations = array(
 			'before_content',
-		'insert_before_content',
-		'insert_before_post', 
+			'insert_before_content',
+			'insert_before_post',
 			'insert_before_excerpt',
-		'insert_before_paragraph',
-		'before_post',
+			'insert_before_paragraph',
+			'before_post',
 			// Advanced content insertion locations
 			'insert_after_words',
-		'insert_every_words',
-		'insert_middle_content', 
+			'insert_every_words',
+			'insert_middle_content',
 			'insert_after_25',
-		'insert_after_33',
-		'insert_after_66',
-		'insert_after_75',
-		'insert_after_80'
+			'insert_after_33',
+			'insert_after_66',
+			'insert_after_75',
+			'insert_after_80',
 		);
 		$frontend_footer_locations = array(
 			'after_content',
-		'insert_after_content',
-		'insert_after_post', 
+			'insert_after_content',
+			'insert_after_post',
 			'insert_after_excerpt',
-		'insert_after_paragraph',
-		'after_post'
+			'insert_after_paragraph',
+			'after_post',
 		);
-		
+
 		// Archive-based locations (between_posts) should use wp_head for CSS/JS
-		$archive_header_locations = array('between_posts');
+		$archive_header_locations = array( 'between_posts' );
 
 		if ( in_array( $location, $frontend_header_locations ) || in_array( $location, $archive_header_locations ) ) {
 			return 'wp_head';
@@ -253,12 +254,12 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Execute PHP code for page-specific locations
 	 */
-	public static function execute_page_specific_php($snippet_id, $code, $location) {
+	public static function execute_page_specific_php( $snippet_id, $code, $location ) {
 		if ( ! self::is_page_specific_location( $location ) ) {
 			return false;
 		}
 
-		$hook_priority = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-hooks-priority', true ) : (is_array( $code ) && isset( $code['hooks_priority'] ) ? $code['hooks_priority'] : 10);
+		$hook_priority = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-hooks-priority', true ) : ( is_array( $code ) && isset( $code['hooks_priority'] ) ? $code['hooks_priority'] : 10 );
 		$priority      = ! empty( $hook_priority ) ? intval( $hook_priority ) : 10;
 		$item          = array(
 			'snippet_id' => $snippet_id,
@@ -290,19 +291,19 @@ class Nexter_Page_Specific_Code_Handler {
 		}
 
 		self::$php_runtime['registered'] = true;
-		add_filter( 'the_content', array(__CLASS__, 'dispatch_php_content'), 10, 1 );
-		add_filter( 'the_excerpt', array(__CLASS__, 'dispatch_php_excerpt'), 10, 1 );
-		add_action( 'the_post', array(__CLASS__, 'dispatch_php_loop'), 10, 2 );
-		add_action( 'loop_end', array(__CLASS__, 'dispatch_php_loop_end'), 10, 0 );
+		add_filter( 'the_content', array( __CLASS__, 'dispatch_php_content' ), 10, 1 );
+		add_filter( 'the_excerpt', array( __CLASS__, 'dispatch_php_excerpt' ), 10, 1 );
+		add_action( 'the_post', array( __CLASS__, 'dispatch_php_loop' ), 10, 2 );
+		add_action( 'loop_end', array( __CLASS__, 'dispatch_php_loop_end' ), 10, 0 );
 	}
 
-	private static function is_php_runtime_item_executable($snippet_id, $code) {
-		$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : (is_array( $code ) && isset( $code['status'] ) ? $code['status'] : 0);
+	private static function is_php_runtime_item_executable( $snippet_id, $code ) {
+		$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : ( is_array( $code ) && isset( $code['status'] ) ? $code['status'] : 0 );
 		if ( (string) $is_active !== '1' ) {
 			return false;
 		}
 
-		$code_hidden_execute = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-php-hidden-execute', true ) : (is_array( $code ) && isset( $code['php_hidden_execute'] ) ? $code['php_hidden_execute'] : 'no');
+		$code_hidden_execute = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-php-hidden-execute', true ) : ( is_array( $code ) && isset( $code['php_hidden_execute'] ) ? $code['php_hidden_execute'] : 'no' );
 		if ( $code_hidden_execute !== 'yes' ) {
 			return false;
 		}
@@ -310,7 +311,7 @@ class Nexter_Page_Specific_Code_Handler {
 		return ! self::should_skip_due_to_schedule_restrictions( $snippet_id );
 	}
 
-	private static function execute_php_capture_output($snippet_id, $code) {
+	private static function execute_php_capture_output( $snippet_id, $code ) {
 		ob_start();
 		if ( class_exists( 'Nexter_Builder_Code_Snippets_Executor' ) ) {
 			Nexter_Builder_Code_Snippets_Executor::get_instance()->execute_php_snippet( $code, $snippet_id );
@@ -318,7 +319,7 @@ class Nexter_Page_Specific_Code_Handler {
 		return ob_get_clean();
 	}
 
-	public static function dispatch_php_content($content) {
+	public static function dispatch_php_content( $content ) {
 		if ( empty( self::$php_runtime['content'] ) ) {
 			return $content;
 		}
@@ -329,7 +330,7 @@ class Nexter_Page_Specific_Code_Handler {
 		$items = self::$php_runtime['content'];
 		usort(
 			$items,
-			function($a, $b) {
+			function ( $a, $b ) {
 				return intval( $a['priority'] ) <=> intval( $b['priority'] );
 			}
 		);
@@ -350,7 +351,7 @@ class Nexter_Page_Specific_Code_Handler {
 		return $content;
 	}
 
-	public static function dispatch_php_excerpt($excerpt) {
+	public static function dispatch_php_excerpt( $excerpt ) {
 		if ( empty( self::$php_runtime['excerpt'] ) ) {
 			return $excerpt;
 		}
@@ -361,7 +362,7 @@ class Nexter_Page_Specific_Code_Handler {
 		$items = self::$php_runtime['excerpt'];
 		usort(
 			$items,
-			function($a, $b) {
+			function ( $a, $b ) {
 				return intval( $a['priority'] ) <=> intval( $b['priority'] );
 			}
 		);
@@ -386,15 +387,15 @@ class Nexter_Page_Specific_Code_Handler {
 		return $excerpt;
 	}
 
-	public static function dispatch_php_loop($post_object, $query) {
-		if ( empty( self::$php_runtime['loop'] ) || is_admin() || ( ! is_archive() && ! is_home() && ! is_singular()) ) {
+	public static function dispatch_php_loop( $post_object, $query ) {
+		if ( empty( self::$php_runtime['loop'] ) || is_admin() || ( ! is_archive() && ! is_home() && ! is_singular() ) ) {
 			return;
 		}
 
 		$items = self::$php_runtime['loop'];
 		usort(
 			$items,
-			function($a, $b) {
+			function ( $a, $b ) {
 				return intval( $a['priority'] ) <=> intval( $b['priority'] );
 			}
 		);
@@ -422,7 +423,7 @@ class Nexter_Page_Specific_Code_Handler {
 			}
 
 			$current_post_index = isset( $query->current_post ) ? intval( $query->current_post ) + 1 : 1;
-			$target_post_number = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-post-number', true ) : (is_array( $code ) && isset( $code['post_number'] ) ? $code['post_number'] : 1);
+			$target_post_number = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-post-number', true ) : ( is_array( $code ) && isset( $code['post_number'] ) ? $code['post_number'] : 1 );
 			$target_post_number = max( 1, intval( $target_post_number ) );
 
 			if ( $location === 'before_post' ) {
@@ -448,15 +449,15 @@ class Nexter_Page_Specific_Code_Handler {
 
 			if ( $location === 'after_x_post' ) {
 				$execution_key = $snippet_id . '_' . $target_post_number;
-				if ( $current_post_index === ($target_post_number + 1) && empty( self::$php_runtime['after_x_executed'][ $execution_key ] ) ) {
+				if ( $current_post_index === ( $target_post_number + 1 ) && empty( self::$php_runtime['after_x_executed'][ $execution_key ] ) ) {
 					self::$php_runtime['after_x_executed'][ $execution_key ] = true;
 					if ( class_exists( 'Nexter_Builder_Code_Snippets_Executor' ) ) {
 						Nexter_Builder_Code_Snippets_Executor::get_instance()->execute_php_snippet( $code, $snippet_id );
 					}
-				} elseif ( $current_post_index === $target_post_number && isset( $query->post_count ) && ($query->current_post + 1) >= $query->post_count ) {
+				} elseif ( $current_post_index === $target_post_number && isset( $query->post_count ) && ( $query->current_post + 1 ) >= $query->post_count ) {
 					self::$php_runtime['after_x_last_queue'][ $execution_key ] = array(
-					'snippet_id' => $snippet_id,
-					'code'       => $code
+						'snippet_id' => $snippet_id,
+						'code'       => $code,
 					);
 				}
 			}
@@ -600,9 +601,9 @@ class Nexter_Page_Specific_Code_Handler {
 		}
 		usort(
 			$items,
-			function( $a, $b ) {
+			function ( $a, $b ) {
 				return intval( $a['priority'] ) <=> intval( $b['priority'] );
-			} 
+			}
 		);
 		return $items;
 	}
@@ -748,7 +749,7 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Check if snippet should execute
 	 */
-	private static function should_execute_snippet($snippet_id) {
+	private static function should_execute_snippet( $snippet_id ) {
 		$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
 		if ( $is_active != '1' ) {
 			return false;
@@ -757,21 +758,21 @@ class Nexter_Page_Specific_Code_Handler {
 		// Check author permissions (security)
 		$authorID           = get_post_field( 'post_author', $snippet_id );
 		$theAuthorDataRoles = get_userdata( $authorID );
-		$theRolesAuthor     = isset( $theAuthorDataRoles->roles ) ? $theAuthorDataRoles->roles : [];
-		
+		$theRolesAuthor     = isset( $theAuthorDataRoles->roles ) ? $theAuthorDataRoles->roles : array();
+
 		if ( ! in_array( 'administrator', $theRolesAuthor ) ) {
 			return false;
 		}
 
 		// Check PHP execution permission
 		$code_hidden_execute = get_post_meta( $snippet_id, 'nxt-code-php-hidden-execute', true );
-		return ($code_hidden_execute === 'yes');
+		return ( $code_hidden_execute === 'yes' );
 	}
 
 	/**
 	 * Execute PHP safely
 	 */
-	private static function execute_php_safely($snippet_id, $code) {
+	private static function execute_php_safely( $snippet_id, $code ) {
 		if ( class_exists( 'Nexter_Builder_Code_Snippets_Executor' ) ) {
 			$result = Nexter_Builder_Code_Snippets_Executor::get_instance()->execute_php_snippet( $code, $snippet_id, false );
 			if ( is_wp_error( $result ) ) {
@@ -790,7 +791,7 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Enqueue CSS for page-specific locations
 	 */
-	public static function enqueue_page_specific_css($snippet_id, $css, $location) {
+	public static function enqueue_page_specific_css( $snippet_id, $css, $location ) {
 		if ( ! self::is_page_specific_location( $location ) ) {
 			return false;
 		}
@@ -799,23 +800,23 @@ class Nexter_Page_Specific_Code_Handler {
 		return self::queue_page_specific_asset( 'css', $snippet_id, $css, $location );
 
 		// Get priority from post meta, default to appropriate values
-		$hook_priority   = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-hooks-priority', true ) : (is_array( $css ) && isset( $css['hooksPriority'] ) ? $css['hooksPriority'] : 10);
+		$hook_priority   = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-hooks-priority', true ) : ( is_array( $css ) && isset( $css['hooksPriority'] ) ? $css['hooksPriority'] : 10 );
 		$priority        = ! empty( $hook_priority ) ? intval( $hook_priority ) : 10;
 		$filter_priority = ! empty( $hook_priority ) ? intval( $hook_priority ) : 9; // For content filters
 
 		// For content-based locations, inject CSS directly into content
-		if ( self::is_content_based_location( $location ) || 
+		if ( self::is_content_based_location( $location ) ||
 			self::is_advanced_content_location( $location ) ) {
-			
+
 			add_filter(
 				'the_content',
-				function($content) use ($css, $snippet_id, $location) {
+				function ( $content ) use ( $css, $snippet_id, $location ) {
 					// Only process on singular pages and in the main query
 					if ( ! is_singular() || ! in_the_loop() || ! is_main_query() ) {
 						return $content;
 					}
 
-					$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : (is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0);
+					$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : ( is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0 );
 					if ( $is_active != '1' ) {
 						return $content;
 					}
@@ -833,7 +834,7 @@ class Nexter_Page_Specific_Code_Handler {
 
 					// Wrap CSS in style tags for content injection
 					$css_wrapped = '<style id="nexter-snippet-' . esc_attr( $snippet_id ) . '">' . $css . '</style>';
-				
+
 					return self::handle_content_insertion( $content, $css_wrapped, $location, $snippet_id );
 				},
 				$priority
@@ -843,18 +844,18 @@ class Nexter_Page_Specific_Code_Handler {
 
 		// For archive-based locations, inject CSS based on location
 		if ( self::is_archive_based_location( $location ) ) {
-			
+
 			// Handle excerpt-based CSS insertions on archive pages
-			if ( in_array( $location, ['insert_before_excerpt', 'insert_after_excerpt'] ) ) {
+			if ( in_array( $location, array( 'insert_before_excerpt', 'insert_after_excerpt' ) ) ) {
 				add_filter(
 					'the_excerpt',
-					function($excerpt) use ($css, $snippet_id, $location) {
+					function ( $excerpt ) use ( $css, $snippet_id, $location ) {
 						// Only on archive or home pages
 						if ( ! is_archive() && ! is_home() ) {
 							return $excerpt;
 						}
 
-						$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : (is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0);
+						$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : ( is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0 );
 						if ( $is_active != '1' ) {
 							return $excerpt;
 						}
@@ -890,13 +891,13 @@ class Nexter_Page_Specific_Code_Handler {
 			$hook = self::get_page_specific_enqueue_hook( $location );
 			add_action(
 				$hook,
-				function() use ($css, $snippet_id, $location) {
+				function () use ( $css, $snippet_id, $location ) {
 					// For archive-based locations, only enqueue on archive/home pages
 					if ( self::is_archive_based_location( $location ) && ! is_archive() && ! is_home() ) {
 						return;
 					}
 
-					$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : (is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0);
+					$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : ( is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0 );
 					if ( $is_active != '1' ) {
 						return;
 					}
@@ -922,8 +923,8 @@ class Nexter_Page_Specific_Code_Handler {
 		$hook = self::get_page_specific_enqueue_hook( $location );
 		add_action(
 			$hook,
-			function() use ($css, $snippet_id, $location) {
-				$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : (is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0);
+			function () use ( $css, $snippet_id, $location ) {
+				$is_active = is_numeric( $snippet_id ) ? get_post_meta( $snippet_id, 'nxt-code-status', true ) : ( is_array( $css ) && isset( $css['status'] ) ? $css['status'] : 0 );
 				if ( $is_active != '1' ) {
 					return;
 				}
@@ -946,11 +947,11 @@ class Nexter_Page_Specific_Code_Handler {
 		return true;
 	}
 
-	
+
 	/**
 	 * Enqueue JavaScript for page-specific locations
 	 */
-	public static function enqueue_page_specific_js($snippet_id, $js, $location) {
+	public static function enqueue_page_specific_js( $snippet_id, $js, $location ) {
 		if ( ! self::is_page_specific_location( $location ) ) {
 			return false;
 		}
@@ -962,20 +963,20 @@ class Nexter_Page_Specific_Code_Handler {
 		$is_numeric_id = is_numeric( $snippet_id );
 
 		$priority = $is_numeric_id
-			? (intval( get_post_meta( $snippet_id, 'nxt-code-hooks-priority', true ) ) ?: 10)
-			: (intval( is_array( $js ) && isset( $js['hooksPriority'] ) ? $js['hooksPriority'] : 10 ) ?: 10);
+			? ( intval( get_post_meta( $snippet_id, 'nxt-code-hooks-priority', true ) ) ?: 10 )
+			: ( intval( is_array( $js ) && isset( $js['hooksPriority'] ) ? $js['hooksPriority'] : 10 ) ?: 10 );
 
 		/**
 		 * Helper: check if snippet is active
 		 */
-		$is_active_snippet = function() use ($snippet_id, $js, $is_numeric_id) {
+		$is_active_snippet = function () use ( $snippet_id, $js, $is_numeric_id ) {
 			if ( $is_numeric_id ) {
 				$status = get_post_meta( $snippet_id, 'nxt-code-status', true );
 			} else {
-				$status = (is_array( $js ) && isset( $js['status'] )) ? $js['status'] : 0;
+				$status = ( is_array( $js ) && isset( $js['status'] ) ) ? $js['status'] : 0;
 			}
 
-			return ($status === '1' || $status === 1);
+			return ( $status === '1' || $status === 1 );
 		};
 
 		/**
@@ -984,7 +985,7 @@ class Nexter_Page_Specific_Code_Handler {
 		 */
 		$prepared_js = null;
 
-		$prepare_js = function() use (&$prepared_js, $snippet_id, $js, $is_numeric_id) {
+		$prepare_js = function () use ( &$prepared_js, $snippet_id, $js, $is_numeric_id ) {
 			if ( $prepared_js !== null ) {
 				return $prepared_js;
 			}
@@ -1024,7 +1025,7 @@ class Nexter_Page_Specific_Code_Handler {
 		/**
 		 * Helper: get <script> tag wrapper (uses prepared JS).
 		 */
-		$get_script_tag = function() use ($prepare_js, $snippet_id) {
+		$get_script_tag = function () use ( $prepare_js, $snippet_id ) {
 			$code = $prepare_js();
 
 			if ( $code === '' || $code === null ) {
@@ -1043,7 +1044,7 @@ class Nexter_Page_Specific_Code_Handler {
 
 			add_filter(
 				'the_content',
-				function($content) use ($snippet_id, $location, $is_active_snippet, $get_script_tag) {
+				function ( $content ) use ( $snippet_id, $location, $is_active_snippet, $get_script_tag ) {
 					// Only process on singular pages and in the main query
 					if ( ! is_singular() || ! in_the_loop() || ! is_main_query() ) {
 						return $content;
@@ -1074,11 +1075,11 @@ class Nexter_Page_Specific_Code_Handler {
 		if ( self::is_archive_based_location( $location ) ) {
 
 			// Excerpt-based JS insertion
-			if ( in_array( $location, array('insert_before_excerpt', 'insert_after_excerpt'), true ) ) {
+			if ( in_array( $location, array( 'insert_before_excerpt', 'insert_after_excerpt' ), true ) ) {
 
 				add_filter(
 					'the_excerpt',
-					function($excerpt) use ($location, $is_active_snippet, $get_script_tag) {
+					function ( $excerpt ) use ( $location, $is_active_snippet, $get_script_tag ) {
 						// Only on archive or home pages
 						if ( ! is_archive() && ! is_home() ) {
 							return $excerpt;
@@ -1108,16 +1109,16 @@ class Nexter_Page_Specific_Code_Handler {
 			}
 
 			// Loop-based archive locations
-			if ( in_array( $location, array('between_posts', 'before_post', 'before_x_post', 'after_x_post'), true ) ) {
+			if ( in_array( $location, array( 'between_posts', 'before_post', 'before_x_post', 'after_x_post' ), true ) ) {
 
 				// before_post -> before every post in loop
 				if ( $location === 'before_post' ) {
 
 					add_action(
 						'the_post',
-						function($post_object, $query) use ($is_active_snippet, $get_script_tag) {
+						function ( $post_object, $query ) use ( $is_active_snippet, $get_script_tag ) {
 							// Only on frontend archive or home pages
-							if ( is_admin() || ( ! is_archive() && ! is_home()) ) {
+							if ( is_admin() || ( ! is_archive() && ! is_home() ) ) {
 								return;
 							}
 
@@ -1142,8 +1143,8 @@ class Nexter_Page_Specific_Code_Handler {
 
 					add_action(
 						'the_post',
-						function($post_object, $query) use ($snippet_id, $js, $is_numeric_id, $is_active_snippet, $get_script_tag) {
-							if ( is_admin() || ( ! is_archive() && ! is_home()) ) {
+						function ( $post_object, $query ) use ( $snippet_id, $js, $is_numeric_id, $is_active_snippet, $get_script_tag ) {
+							if ( is_admin() || ( ! is_archive() && ! is_home() ) ) {
 								return;
 							}
 
@@ -1154,7 +1155,7 @@ class Nexter_Page_Specific_Code_Handler {
 							// Target post number (1-indexed)
 							$target_post_number = $is_numeric_id
 							? get_post_meta( $snippet_id, 'nxt-post-number', true )
-							: (is_array( $js ) && isset( $js['post_number'] ) ? $js['post_number'] : 1);
+							: ( is_array( $js ) && isset( $js['post_number'] ) ? $js['post_number'] : 1 );
 
 							$target_post_number = intval( $target_post_number ) ?: 1;
 
@@ -1181,9 +1182,9 @@ class Nexter_Page_Specific_Code_Handler {
 
 					add_action(
 						'the_post',
-						function($post_object, $query) use ($snippet_id, $js, $is_numeric_id, $is_active_snippet, $get_script_tag, &$executed_after_x_post_js) {
+						function ( $post_object, $query ) use ( $snippet_id, $js, $is_numeric_id, $is_active_snippet, $get_script_tag, &$executed_after_x_post_js ) {
 
-							if ( is_admin() || ( ! is_archive() && ! is_home()) ) {
+							if ( is_admin() || ( ! is_archive() && ! is_home() ) ) {
 								return;
 							}
 
@@ -1194,7 +1195,7 @@ class Nexter_Page_Specific_Code_Handler {
 							// Target post number (1-indexed)
 							$target_post_number = $is_numeric_id
 							? get_post_meta( $snippet_id, 'nxt-post-number', true )
-							: (is_array( $js ) && isset( $js['post_number'] ) ? $js['post_number'] : 1);
+							: ( is_array( $js ) && isset( $js['post_number'] ) ? $js['post_number'] : 1 );
 
 							$target_post_number = intval( $target_post_number ) ?: 1;
 
@@ -1216,7 +1217,7 @@ class Nexter_Page_Specific_Code_Handler {
 								}
 							}
 							// Edge case: target is last post
-							elseif ( $current_post_index === $target_post_number && ($query->current_post + 1) >= $query->post_count ) {
+							elseif ( $current_post_index === $target_post_number && ( $query->current_post + 1 ) >= $query->post_count ) {
 								$execution_key = $snippet_id . '_' . $target_post_number . '_last';
 
 								if ( ! isset( $executed_after_x_post_js[ $execution_key ] ) ) {
@@ -1229,7 +1230,7 @@ class Nexter_Page_Specific_Code_Handler {
 
 									add_action(
 										'loop_end',
-										function() use ($js_wrapped, $snippet_id) {
+										function () use ( $js_wrapped, $snippet_id ) {
 											echo $js_wrapped; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 										},
 										10
@@ -1247,8 +1248,8 @@ class Nexter_Page_Specific_Code_Handler {
 
 					add_action(
 						'the_post',
-						function($post_object, $query) use ($is_active_snippet, $get_script_tag) {
-							if ( is_admin() || ( ! is_archive() && ! is_home()) ) {
+						function ( $post_object, $query ) use ( $is_active_snippet, $get_script_tag ) {
+							if ( is_admin() || ( ! is_archive() && ! is_home() ) ) {
 								return;
 							}
 
@@ -1284,7 +1285,7 @@ class Nexter_Page_Specific_Code_Handler {
 
 			add_action(
 				$hook,
-				function() use ($location, $is_active_snippet, $get_script_tag) {
+				function () use ( $location, $is_active_snippet, $get_script_tag ) {
 					if ( self::is_archive_based_location( $location ) && ! is_archive() && ! is_home() ) {
 						return;
 					}
@@ -1317,7 +1318,7 @@ class Nexter_Page_Specific_Code_Handler {
 
 		add_action(
 			$hook,
-			function() use ($is_active_snippet, $get_script_tag) {
+			function () use ( $is_active_snippet, $get_script_tag ) {
 				if ( ! $is_active_snippet() ) {
 					return;
 				}
@@ -1339,9 +1340,9 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Output HTML for page-specific locations
 	 *
-	 * @param int|mixed  $snippet_id
-	 * @param mixed      $html
-	 * @param string     $location
+	 * @param int|mixed $snippet_id
+	 * @param mixed     $html
+	 * @param string    $location
 	 *
 	 * @return bool
 	 */
@@ -1691,22 +1692,22 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Check if HTML snippet should execute
 	 */
-	private static function should_execute_html_snippet($snippet_id) {
+	private static function should_execute_html_snippet( $snippet_id ) {
 		$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
-		return ($is_active == '1');
+		return ( $is_active == '1' );
 	}
 
 	/**
 	 * Register loop-specific hooks
 	 */
-	private static function register_loop_hooks($snippet_id, $html, $location, $priority) {
+	private static function register_loop_hooks( $snippet_id, $html, $location, $priority ) {
 		static $post_counter = 0;
-		
+
 		switch ( $location ) {
 			case 'between_posts':
 				add_action(
 					'the_post',
-					function() use ($snippet_id, $html, &$post_counter) {
+					function () use ( $snippet_id, $html, &$post_counter ) {
 						if ( $post_counter > 0 ) { // Not the first post
 							$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
 							if ( $is_active == '1' ) {
@@ -1718,11 +1719,11 @@ class Nexter_Page_Specific_Code_Handler {
 					$priority
 				);
 				break;
-				
+
 			case 'before_post':
 				add_action(
 					'the_post',
-					function() use ($snippet_id, $html) {
+					function () use ( $snippet_id, $html ) {
 						$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
 						if ( $is_active == '1' ) {
 							echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id );
@@ -1731,11 +1732,11 @@ class Nexter_Page_Specific_Code_Handler {
 					$priority - 1
 				); // Before the_post
 				break;
-				
+
 			case 'after_post':
 				add_action(
 					'the_post',
-					function() use ($snippet_id, $html) {
+					function () use ( $snippet_id, $html ) {
 						$is_active = get_post_meta( $snippet_id, 'nxt-code-status', true );
 						if ( $is_active == '1' ) {
 							echo apply_filters( 'nexter_html_snippets_executed', $html, $snippet_id );
@@ -1750,7 +1751,7 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Insert content at advanced locations (word/percentage based)
 	 */
-	private static function insert_content_at_advanced_location($content, $insert_content, $location, $snippet_id) {
+	private static function insert_content_at_advanced_location( $content, $insert_content, $location, $snippet_id ) {
 		// All advanced content locations are Pro features
 		// Route them through the Pro plugin filter system
 		return apply_filters( 'nexter_process_pro_content_insertion', $content, $location, $insert_content, $snippet_id );
@@ -1759,32 +1760,32 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Insert content after a specific word count
 	 */
-	private static function insert_after_word_count($content, $insert_content, $target_words) {
+	private static function insert_after_word_count( $content, $insert_content, $target_words ) {
 		// Split content into words while preserving HTML structure
 		$words              = preg_split( '/(\s+)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
 		$current_word_count = 0;
 		$insert_position    = 0;
-		
+
 		foreach ( $words as $index => $word ) {
 			if ( trim( $word ) !== '' && ! preg_match( '/<[^>]*>/', $word ) ) {
 				// This is an actual word (not whitespace or HTML tag)
 				$word_count_in_segment = str_word_count( strip_tags( $word ) );
 				$current_word_count   += $word_count_in_segment;
-				
+
 				if ( $current_word_count >= $target_words ) {
 					$insert_position = $index;
 					break;
 				}
 			}
 		}
-		
+
 		if ( $insert_position > 0 ) {
 			// Insert content at the calculated position
 			$before = implode( '', array_slice( $words, 0, $insert_position ) );
 			$after  = implode( '', array_slice( $words, $insert_position ) );
 			return $before . $insert_content . $after;
 		}
-		
+
 		// If target word count not reached, append at the end
 		return $content . $insert_content;
 	}
@@ -1792,42 +1793,42 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Insert content at regular word intervals throughout the content
 	 */
-	private static function insert_every_word_count($content, $insert_content, $word_interval) {
+	private static function insert_every_word_count( $content, $insert_content, $word_interval ) {
 		// Split content into words while preserving HTML structure
 		$words              = preg_split( '/(\s+)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
 		$current_word_count = 0;
 		$insertions_made    = 0;
-		$result_words       = [];
-		
+		$result_words       = array();
+
 		foreach ( $words as $index => $word ) {
 			$result_words[] = $word;
-			
+
 			if ( trim( $word ) !== '' && ! preg_match( '/<[^>]*>/', $word ) ) {
 				// This is an actual word (not whitespace or HTML tag)
 				$word_count_in_segment = str_word_count( strip_tags( $word ) );
 				$current_word_count   += $word_count_in_segment;
-				
+
 				// Check if we've reached the interval
-				if ( $current_word_count >= $word_interval * ($insertions_made + 1) ) {
+				if ( $current_word_count >= $word_interval * ( $insertions_made + 1 ) ) {
 					$result_words[] = $insert_content;
-					$insertions_made++;
+					++$insertions_made;
 				}
 			}
 		}
-		
+
 		return implode( '', $result_words );
 	}
 
 	/**
 	 * Insert content before first paragraph
 	 */
-	private static function insert_before_first_paragraph($content, $insert_content) {
+	private static function insert_before_first_paragraph( $content, $insert_content ) {
 		// Look for the first <p> tag
 		if ( preg_match( '/<p\b[^>]*>/i', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
 			$insert_position = $matches[0][1];
 			return substr( $content, 0, $insert_position ) . $insert_content . substr( $content, $insert_position );
 		}
-		
+
 		// If no paragraph found, prepend to content
 		return $insert_content . $content;
 	}
@@ -1835,13 +1836,13 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Insert content after first paragraph
 	 */
-	private static function insert_after_first_paragraph($content, $insert_content) {
+	private static function insert_after_first_paragraph( $content, $insert_content ) {
 		// Look for the first complete <p>...</p> block
 		if ( preg_match( '/<p\b[^>]*>.*?<\/p>/si', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
 			$insert_position = $matches[0][1] + strlen( $matches[0][0] );
 			return substr( $content, 0, $insert_position ) . $insert_content . substr( $content, $insert_position );
 		}
-		
+
 		// If no paragraph found, append to content
 		return $content . $insert_content;
 	}
@@ -1849,18 +1850,18 @@ class Nexter_Page_Specific_Code_Handler {
 	/**
 	 * Compress CSS by removing comments and extra whitespace
 	 */
-	private static function compress_css($css) {
+	private static function compress_css( $css ) {
 		// Remove comments
 		$css = preg_replace( '!/\*[^*]*\*+([^/][^*]*\*+)*/!', '', $css );
 		// Remove unnecessary whitespace
-		$css = str_replace( array("\r\n", "\r", "\n", "\t", '  ', '    ', '    '), '', $css );
+		$css = str_replace( array( "\r\n", "\r", "\n", "\t", '  ', '    ', '    ' ), '', $css );
 		return trim( $css );
 	}
 
 	/**
 	 * Compress JavaScript by removing comments and extra whitespace
 	 */
-	private static function compress_js($js) {
+	private static function compress_js( $js ) {
 		// Remove single-line comments (but preserve URLs)
 		$js = preg_replace( '/(?<![:\'])\/\/.*$/m', '', $js );
 		// Remove multi-line comments
@@ -1874,14 +1875,14 @@ class Nexter_Page_Specific_Code_Handler {
 	 * Check if snippet should be skipped due to schedule restrictions
 	 * Uses the same logic as the main system
 	 */
-	private static function should_skip_due_to_schedule_restrictions($snippet_id) {
+	private static function should_skip_due_to_schedule_restrictions( $snippet_id ) {
 		// Check if Pro plugin is available for schedule restrictions
 		if ( defined( 'NXT_PRO_EXT' ) && function_exists( 'apply_filters' ) ) {
 			$should_skip = apply_filters( 'nexter_check_pro_schedule_restrictions', false, $snippet_id );
 			return $should_skip;
 		}
-		
+
 		// If no Pro plugin, no schedule restrictions to check
 		return false;
 	}
-} 
+}

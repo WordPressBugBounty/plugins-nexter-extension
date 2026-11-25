@@ -438,7 +438,8 @@ if ( ! class_exists( 'Nexter_Code_Snippets_Import_Data' ) ) {
 				return $value;
 			}
 
-			if ( is_string( $value ) && false !== strpos( $value, '*/' ) ) {
+			// Repeat until stable so "**//" cannot collapse back into a docblock close.
+			while ( is_string( $value ) && false !== strpos( $value, '*/' ) ) {
 				$value = str_replace( '*/', '', $value );
 			}
 

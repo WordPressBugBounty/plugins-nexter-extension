@@ -9,6 +9,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 	
 	public static $captcha_opt     = [];
 	private $widget_renderer_ready = false;
+	private $woo_checked = array();
 
 	/**
 	 * Constructor
@@ -47,6 +48,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 		if ( ! empty( self::$captcha_opt['formType'] ) && in_array( 'comments_form', self::$captcha_opt['formType'] ) ) {
 			add_action( 'comment_form_after_fields', [ $this, 'render_comment_form_turnstile_field' ] );
 			add_filter( 'preprocess_comment', [ $this, 'validate_turnstile_on_comment' ], 10, 1 );
+			add_filter( 'rest_pre_insert_comment', [ $this, 'block_anonymous_rest_comment' ], 10, 1 );
 		}
 
 		// WooCommerce Forms - Register hooks on init to ensure WooCommerce is loaded
@@ -381,8 +383,8 @@ class Nexter_Ext_Cloudflare_Captcha {
 			return $user;
 		}
 
-		// Skip if WooCommerce login form is detected (handled separately)
-		if ( $this->is_woocommerce() && isset( $_POST['woocommerce-login-nonce'] ) ) {
+		// Skip only when our WooCommerce login check already ran in this request (a posted nonce field is not proof).
+		if ( ! empty( $this->woo_checked['login'] ) ) {
 			return $user;
 		}
 
@@ -409,7 +411,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 	 */
 	public function validate_turnstile_on_password_reset( $errors ) {
 		// Skip if WooCommerce is handling the lost password request
-		if ( $this->is_woocommerce() && isset( $_POST['woocommerce-lost-password-nonce'] ) ) {
+		if ( ! empty( $this->woo_checked['reset'] ) ) {
 			return $errors;
 		}
 
@@ -444,7 +446,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 		}
 
 		// Skip if WooCommerce registration is detected (handled separately)
-		if ( $this->is_woocommerce() && isset( $_POST['woocommerce-register-nonce'] ) ) {
+		if ( ! empty( $this->woo_checked['register'] ) ) {
 			return $errors;
 		}
 
@@ -471,7 +473,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 	 */
 	public function validate_turnstile_on_comment( $comment ) {
 		// Only the public comment form shows the widget: not logged-in users, pingbacks, REST or admin replies.
-		$is_public_form = isset( $_SERVER['SCRIPT_NAME'] ) && 'wp-comments-post.php' === basename( sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) );
+		$is_public_form = ( isset( $_SERVER['SCRIPT_NAME'] ) && 'wp-comments-post.php' === basename( sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) ) ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST );
 		$is_comment     = empty( $comment['comment_type'] ) || 'comment' === $comment['comment_type'];
 		if ( ! $is_public_form || ! $is_comment || is_user_logged_in() || ! $this->turnstile_is_configured() ) {
 			return $comment;
@@ -491,6 +493,16 @@ class Nexter_Ext_Cloudflare_Captcha {
 		}
 
 		return $comment;
+	}
+
+	/**
+	 * Blocks anonymous REST comments, which cannot carry a Turnstile token.
+	 */
+	public function block_anonymous_rest_comment( $prepared_comment ) {
+		if ( is_user_logged_in() || ! $this->turnstile_is_configured() ) {
+			return $prepared_comment;
+		}
+		return new WP_Error( 'turnstile_error', esc_html__( 'Please verify that you are human.', 'nexter-extension' ), array( 'status' => 403 ) );
 	}
 
 	/**
@@ -666,6 +678,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 	 * Validates Cloudflare Turnstile CAPTCHA on WooCommerce login.
 	 */
 	public function validate_turnstile_on_woo_login( $validation_error, $username, $password ) {
+		$this->woo_checked['login'] = true;
 		// Skip if Turnstile response is not present
 		if ( empty( $_POST['cf-turnstile-response'] ) ) {
 			$validation_error->add( 'turnstile_error', esc_html__( 'Please verify that you are human.', 'nexter-extension' ) );
@@ -701,6 +714,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 	 * Validates Cloudflare Turnstile CAPTCHA on WooCommerce registration.
 	 */
 	public function validate_turnstile_on_woo_registration( $validation_error, $username, $email ) {
+		$this->woo_checked['register'] = true;
 		// Skip if Turnstile response is not present
 		if ( empty( $_POST['cf-turnstile-response'] ) ) {
 			$validation_error->add( 'turnstile_error', esc_html__( 'Please verify that you are human.', 'nexter-extension' ) );
@@ -736,6 +750,7 @@ class Nexter_Ext_Cloudflare_Captcha {
 	 * Validates Cloudflare Turnstile CAPTCHA on WooCommerce reset password.
 	 */
 	public function validate_turnstile_on_woo_reset_pwd( $errors, $user_login ) {
+		$this->woo_checked['reset'] = true;
 		// Skip if Turnstile response is not present
 		if ( empty( $_POST['cf-turnstile-response'] ) ) {
 			$errors->add( 'turnstile_error', esc_html__( 'Please verify that you are human.', 'nexter-extension' ) );

@@ -159,7 +159,7 @@ function nxt_maybe_migrate_user_field_meta_to_blog_scope() {
 			if ( metadata_exists( 'user', (int) $meta_row->user_id, $scoped ) ) {
 				continue; // Already migrated, or the site has since written its own value.
 			}
-			update_user_meta( (int) $meta_row->user_id, $scoped, maybe_unserialize( $meta_row->meta_value ) );
+			update_user_meta( (int) $meta_row->user_id, $scoped, is_serialized( $meta_row->meta_value ) ? unserialize( $meta_row->meta_value, array( 'allowed_classes' => false ) ) : $meta_row->meta_value );
 		}
 	}
 

@@ -101,7 +101,7 @@ class Nexter_Ext_RollBack_Manager {
 
 		if (
 			empty( $package ) ||
-			! preg_match( '/^https?:\/\/downloads\.wordpress\.org/', $package ) ||
+			! preg_match( '/^https?:\/\/downloads\.wordpress\.org\//', $package ) ||
 			empty( $version ) ||
 			empty( $name ) ||
 			empty( $slug )
