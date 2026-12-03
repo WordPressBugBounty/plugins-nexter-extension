@@ -3,7 +3,7 @@ Contributors: posimyththemes, nirmalkavaiya, sagarpatel124
 Tags: seo, security, theme-builder, code-snippet, image-optimizer
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 4.9.2
+Stable tag: 4.9.3
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
@@ -309,10 +309,22 @@ Nexter Extension may connect to external services below only when the related fe
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
 
+= V4.9.3 = 1 December 2026
+- Added : AI Access : new dashboard screen to choose what an AI assistant connected over MCP may do on the site (Closed, Read only, Reads and reversible writes, Everything), with a per-ability on/off switch that overrides the chosen level.
+- Improved : SEO : the Nofollow comment links option (on by default) now has its own switch under SEO > Technical > Advanced > Comments.
+- Improved : Security : the Secure Cookies description now says it applies to PHP session cookies only; WordPress login cookies are not changed.
+- Fixed : Dashboard : the dashboard stayed blank on WordPress 6.2 to 6.5; it now loads. WordPress older than 6.2 shows a notice to update.
+- Fixed : Security hardening for sites on older WordPress versions. Please update.
+- Fixed : Code Snippets : a new file snippet could overwrite an existing one when snippet files had gaps in their numbering; the next number is now the highest one plus one.
+- Fixed : Code Snippets : a damaged snippet index could start an endless rebuild loop and load the page very slowly.
+- Fixed : Code Snippets : saved snippet changes could stay hidden until OPcache expired; the cache file is now cleared after each save.
+- Fixed : Local Google Fonts : only the first font family was downloaded when a theme or plugin loaded several families in one Google Fonts link.
+- Fixed : Cookie Consent : long cookie names widened the Cookies table past the side panel and hid the Delete buttons; names now wrap.
+
 = V4.9.2 = 25 November 2026
 - Added : Cookie Consent : new Cookies tab that lists every detected cookie, with a Delete button per cookie and a Scan Now button that rescans the site and removes cookies that are no longer found.
 - Improved : Dashboard : the SEO, Security, Performance, Utilities, Blocks and AI Compatibility screens now load when first opened, so the dashboard opens faster (main script about 40% smaller).
-- Fixed : Content SEO : security fix - the nofollow rule for comment links now reads comment HTML with the WordPress HTML parser instead of a pattern match. A crafted comment link (the text "rel=" inside a title) could be rewritten into live script attributes and run when a moderator opened the comment.
+- Fixed : Content SEO : security hardening for comment links.
 - Fixed : Image Optimizer : the AVIF/WebP picture rewrite now reads and sets image attributes with the WordPress HTML parser, so text such as "srcset=" inside an alt or title can no longer shift the attribute quotes of an image in post content.
 - Fixed : Image Optimizer : the srcset rewrite for existing optimised images now only matches a srcset whose closing quote equals its opening quote and keeps that quote, so a crafted srcset value in post content can no longer leave live attributes behind.
 - Fixed : Cloudflare Turnstile : the WooCommerce login, registration and lost-password checks are now skipped only when the WooCommerce Turnstile check really ran. Before, any request that merely posted a WooCommerce nonce field skipped the check on the WordPress forms.

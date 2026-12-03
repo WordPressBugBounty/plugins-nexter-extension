@@ -638,7 +638,7 @@ if ( ! class_exists( 'Nexter_Extensions_Load' ) ) {
 			}
 			
 			if ( is_admin() ) {
-				// Black Friday offer notice (free → Pro, Pro → Lifetime); self-gates on dates and white-label.
+				// Cyber Monday offer notice (free → Pro, Pro → Lifetime); self-gates on dates and white-label.
 				require_once NEXTER_EXT_DIR . 'include/panel-settings/extensions/class-nxt-bfcm-notice.php';
 				new Nxt_Bfcm_Notice();
 

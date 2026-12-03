@@ -12,8 +12,8 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 
 	class Nxt_Bfcm_Notice {
 
-		const FREE_ID = 'nexter_bfcm_2026_free';
-		const PRO_ID  = 'nexter_bfcm_2026_pro';
+		const FREE_ID = 'nexter_cm_2026_free';
+		const PRO_ID  = 'nexter_cm_2026_pro';
 
 		/**
 		 * Notice ID for this request, or empty when nothing should render.
@@ -21,6 +21,7 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 		 * @var string|null
 		 */
 		private $notice_id = null;
+
 
 		public function __construct() {
 			add_action( 'admin_notices', array( $this, 'render_notice' ) );
@@ -58,8 +59,8 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 			}
 
 			// Campaign window in site time; filterable so the dates can move without a release.
-			$start = apply_filters( 'nexter_bfcm_notice_start', '2026-11-12 00:00:00' );
-			$end   = apply_filters( 'nexter_bfcm_notice_end', '2026-12-05 23:59:59' );
+			$start = apply_filters( 'nexter_bfcm_notice_start', '2026-12-01 00:00:00' );
+			$end   = apply_filters( 'nexter_bfcm_notice_end', '2026-12-07 23:59:59' );
 			$now   = current_time( 'timestamp' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
 			if ( $now < strtotime( $start ) || $now > strtotime( $end ) ) {
 				return '';
@@ -118,7 +119,7 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 		}
 
 		/**
-		 * Output the Black Friday notice.
+		 * Output the Cyber Monday notice.
 		 */
 		public function render_notice() {
 			$id = $this->get_notice_id();
@@ -127,13 +128,13 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 			}
 
 			if ( self::PRO_ID === $id ) {
-				$title = __( 'Upgrade to Lifetime Unlimited Sites – Black Friday Up to 40% OFF', 'nexter-extension' );
+				$title = __( 'Upgrade to Lifetime Unlimited Sites – Cyber Monday Up to 40% OFF', 'nexter-extension' );
 				$desc  = __( 'Pay once, use forever. Unlimited sites, lifetime updates and lifetime premium support at an unbeatable price.', 'nexter-extension' );
 				$cta   = __( 'Upgrade Now', 'nexter-extension' );
 				$url   = 'https://nexterwp.com/pricing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=bfcm-lifetime';
 			} else {
-				$title = __( 'Replace 50+ WordPress Plugins with Nexter Pro – Up to 40% OFF This Black Friday', 'nexter-extension' );
-				$desc  = __( 'Our Black Friday Sale is live! Get the complete Nexter Pro toolkit at the lowest price of the year.', 'nexter-extension' );
+				$title = __( 'Replace 50+ WordPress Plugins with Nexter Pro – Up to 40% OFF This Cyber Monday', 'nexter-extension' );
+				$desc  = __( 'Our Cyber Monday Sale is live! Get the complete Nexter Pro toolkit at the lowest price of the year.', 'nexter-extension' );
 				$cta   = __( 'Get Offer', 'nexter-extension' );
 				$url   = 'https://nexterwp.com/pricing/?utm_source=wpbackend&utm_medium=admin&utm_campaign=bfcm-pro';
 			}
@@ -146,19 +147,19 @@ if ( ! class_exists( 'Nxt_Bfcm_Notice' ) ) {
 			);
 			?>
 			<style>
-				.nxt-bfcm-notice.notice{display:flex;gap:32px;align-items:center;padding:20px 40px 20px 32px;border:1px solid #c3c4c7;border-left:6px solid #e5261c;background:#fff}
+				.nxt-bfcm-notice.notice{display:flex;gap:32px;align-items:center;padding:20px 40px 20px 32px;border:1px solid #c3c4c7;border-left:6px solid #02b9fa;background:#fff}
 				.nxt-bfcm-notice .nxt-bfcm-img{flex:0 0 134px;width:134px;height:134px;border-radius:6px;display:block}
 				.nxt-bfcm-notice .nxt-bfcm-content h2{margin:0 0 10px;padding:0;font-size:16px;font-weight:600;line-height:1.4;color:#1d2327}
 				.nxt-bfcm-notice .nxt-bfcm-content p{margin:0 0 8px;padding:0;font-size:13px;color:#50575e}
 				.nxt-bfcm-notice .nxt-bfcm-list{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 14px;padding:0;list-style:none}
 				.nxt-bfcm-notice .nxt-bfcm-list li{position:relative;margin:0;padding-left:12px;font-size:13px;color:#1d2327}
 				.nxt-bfcm-notice .nxt-bfcm-list li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:#1d2327}
-				.nxt-bfcm-notice .nxt-bfcm-btn{display:inline-block;padding:8px 26px;border-radius:4px;background:#e5261c;color:#fff;font-size:13px;font-weight:500;text-decoration:none}
-				.nxt-bfcm-notice .nxt-bfcm-btn:hover,.nxt-bfcm-notice .nxt-bfcm-btn:focus{background:#c81e15;color:#fff}
+				.nxt-bfcm-notice .nxt-bfcm-btn{display:inline-block;padding:8px 26px;border-radius:4px;background:#02b9fa;color:#000;font-size:13px;font-weight:500;text-decoration:none}
+				.nxt-bfcm-notice .nxt-bfcm-btn:hover,.nxt-bfcm-notice .nxt-bfcm-btn:focus{background:#00a3dd;color:#000}
 				@media (max-width:782px){.nxt-bfcm-notice.notice{flex-direction:column;align-items:flex-start;gap:16px;padding:16px 40px 16px 16px}}
 			</style>
 			<div class="notice is-dismissible nxt-notice-wrap nxt-bfcm-notice" data-notice-id="<?php echo esc_attr( $id ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'nexter_admin_nonce' ) ); ?>">
-				<img class="nxt-bfcm-img" src="<?php echo esc_url( NEXTER_EXT_URL . 'assets/images/nxt-black-friday.png' ); ?>" width="134" height="134" alt="<?php esc_attr_e( 'Black Friday 40% OFF', 'nexter-extension' ); ?>">
+				<img class="nxt-bfcm-img" src="<?php echo esc_url( NEXTER_EXT_URL . 'assets/images/nxt-cyber-monday.png' ); ?>" width="134" height="134" alt="<?php esc_attr_e( 'Cyber Monday 40% OFF', 'nexter-extension' ); ?>">
 				<div class="nxt-bfcm-content">
 					<h2><?php echo esc_html( $title ); ?></h2>
 					<p><?php echo esc_html( $desc ); ?></p>

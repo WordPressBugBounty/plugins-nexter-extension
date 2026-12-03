@@ -1,0 +1,1 @@
+.nxt-ai-access{display:flex;flex-direction:column;gap:var(--nx-space-6)}@media(min-width: 1401px){.nxt-ai-access__levels{grid-template-columns:repeat(4, minmax(0, 1fr))}}.nxt-ai-access__empty{margin:0;padding:var(--nx-space-4);color:var(--nx-text-secondary)}

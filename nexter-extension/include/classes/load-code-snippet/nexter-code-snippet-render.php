@@ -227,26 +227,24 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 		}
 
 		/**
-		 * Get file count for snippet naming (cached)
+		 * Next number prefix for a new snippet file: highest existing prefix + 1.
+		 * Not cached, so a delete or a multi-snippet import never reuses a number.
 		 */
 		private function get_file_count() {
-			if ( self::$file_count_cache !== null ) {
-				return self::$file_count_cache;
-			}
-
 			$storageDir = $this->get_storage_directory();
 			if ( ! $storageDir ) {
-				self::$file_count_cache = 1;
 				return 1;
 			}
 
-			$fileCount = count( glob( $storageDir . '/*.php' ) );
-			if ( ! $fileCount ) {
-				$fileCount = 1;
+			$max   = 0;
+			$files = glob( $storageDir . '/*.php' );
+			foreach ( (array) $files as $path ) {
+				if ( preg_match( '/^(\d+)-/', basename( $path ), $m ) ) {
+					$max = max( $max, (int) $m[1] );
+				}
 			}
 
-			self::$file_count_cache = $fileCount;
-			return $fileCount;
+			return $max + 1;
 		}
 
 		/**

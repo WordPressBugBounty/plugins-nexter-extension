@@ -358,24 +358,8 @@ class Nexter_Content_SEO {
 			}
 			return $tags->get_updated_html();
 		}
-		return preg_replace_callback(
-			'/<a\s([^>]+)>/i',
-			static function ( $m ) {
-				$attrs = $m[1];
-				if ( preg_match( '/\brel\s*=\s*("[^"]*"|\'[^\']*\')/i', $attrs, $rm ) ) {
-					if ( false !== stripos( $rm[0], 'nofollow' ) ) {
-						return $m[0];
-					}
-					$quote    = substr( $rm[1], 0, 1 );
-					$existing = trim( substr( $rm[1], 1, -1 ) );
-					$new_rel  = $quote . trim( $existing . ' nofollow ugc' ) . $quote;
-					$attrs    = str_replace( $rm[0], 'rel=' . $new_rel, $attrs );
-					return '<a ' . $attrs . '>';
-				}
-				return '<a ' . trim( $attrs ) . ' rel="nofollow ugc">';
-			},
-			$html
-		);
+		// WP < 6.2: leave the HTML untouched rather than rewrite it with a regex.
+		return $html;
 	}
 
 	/**

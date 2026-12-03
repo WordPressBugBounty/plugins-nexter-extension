@@ -19,8 +19,49 @@ class Nxt_Dashboard_Data {
 		protected $setting_logo = '';
 
 	public function register_hooks() {
+		add_action( 'admin_enqueue_scripts', [ $this, 'register_jsx_runtime_fallback' ], 0 );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_scripts_admin' ], 1 );
 		add_action( 'wp_ajax_nxt_ext_onboarding_done', [ $this, 'nxt_ext_mark_onboarding_done' ] );
+		add_action( 'admin_notices', [ $this, 'old_wp_notice' ] );
+	}
+
+	/**
+	 * The React dashboard needs React 18 (WordPress 6.2+).
+	 */
+	private function wp_is_too_old_for_dashboard() {
+		return version_compare( get_bloginfo( 'version' ), '6.2', '<' );
+	}
+
+	/**
+	 * Core registers the "react-jsx-runtime" handle only from WordPress 6.6. Every Nexter React
+	 * bundle depends on it, and a script with an unregistered dependency is never printed, which
+	 * left the dashboard blank. Register a small fallback when core has not.
+	 */
+	public function register_jsx_runtime_fallback() {
+		if ( wp_script_is( 'react-jsx-runtime', 'registered' ) ) {
+			return;
+		}
+		wp_register_script(
+			'react-jsx-runtime',
+			NEXTER_EXT_URL . 'assets/js/admin/nxt-react-jsx-runtime-shim.js',
+			array( 'react' ),
+			NEXTER_EXT_VER,
+			true
+		);
+	}
+
+	/**
+	 * On WordPress older than 6.2 (React 17) the dashboard cannot run; say so instead of showing a blank page.
+	 */
+	public function old_wp_notice() {
+		if ( ! $this->wp_is_too_old_for_dashboard() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 0 !== strpos( $page, 'nexter' ) && 0 !== strpos( $page, 'nxt' ) ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'The Nexter Extension dashboard needs WordPress 6.2 or newer. Please update WordPress to use it.', 'nexter-extension' ) . '</p></div>';
 	}
 
 	/**
@@ -230,6 +271,11 @@ class Nxt_Dashboard_Data {
 		// --- From here: Nexter pages only ---
 
 		if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		// React 17 (WordPress < 6.2) cannot run the dashboard; old_wp_notice() explains why.
+		if ( $this->wp_is_too_old_for_dashboard() ) {
 			return;
 		}
 

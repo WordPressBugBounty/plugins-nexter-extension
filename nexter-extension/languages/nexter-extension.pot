@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Nexter Extension 4.9.2\n"
+"Project-Id-Version: Nexter Extension 4.9.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/nexter-extension\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T11:16:35+01:00\n"
+"POT-Creation-Date: 2026-12-02T07:28:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: nexter-extension\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: nexter-extension.php
 #: include/abilities/class-nxt-mcp-abilities.php:122
-#: include/panel-settings/class-nxt-dashboard-data.php:419
+#: include/panel-settings/class-nxt-dashboard-data.php:465
 #: include/rollback.php:233
 #: assets/js/admin/index.js:3
 #: dashboard/build/135.js:1
@@ -268,17 +268,17 @@ msgstr ""
 #: include/abilities/nexter-cookie-consent-settings.php:128
 #: include/class-nexter-load-ext.php:1021
 #: include/class-nexter-load-ext.php:1036
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:764
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:824
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:875
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1057
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1522
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1838
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1855
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2148
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2298
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2376
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2473
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:762
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:822
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:873
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1055
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1520
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1836
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1853
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2146
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2296
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2374
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2471
 #: include/custom-options/class-nxt-builder-condition-ui.php:52
 #: include/custom-options/class-nxt-builder-condition-ui.php:283
 #: include/custom-options/class-nxt-builder-condition-ui.php:410
@@ -305,7 +305,7 @@ msgstr ""
 #: include/panel-settings/extensions/content-types/class-nxt-content-types-field-groups-render.php:3072
 #: include/panel-settings/extensions/content-types/class-nxt-content-types-field-groups-render.php:3146
 #: include/panel-settings/extensions/nexter-ext-image-sizes.php:69
-#: include/panel-settings/extensions/nexter-ext-local-google-font.php:397
+#: include/panel-settings/extensions/nexter-ext-local-google-font.php:398
 #: include/panel-settings/extensions/nexter-ext-post-duplicator.php:501
 #: include/panel-settings/extensions/nexter-ext-replace-url.php:23
 #: include/panel-settings/extensions/nexter-ext-replace-url.php:118
@@ -917,7 +917,7 @@ msgid "Nexter Extension free options cover the basics, but Pro takes it further 
 msgstr ""
 
 #: include/class-nexter-load-ext.php:989
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:132
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:133
 #: content-fields/build/index.js:85
 #: dashboard/build/313.js:85
 #: dashboard/build/index.js:3
@@ -1023,178 +1023,178 @@ msgstr ""
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:564
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:562
 msgid "Failed to load HTML. Check syntax."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:861
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:859
 #: assets/js/admin/index.js:5
 #: dashboard/build/135.js:3
 msgid "Authors"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:951
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:949
 #: include/panel-settings/extensions/content-types/class-nxt-content-types-admin-logic.php:213
 #: assets/js/admin/index.js:5
 #: dashboard/build/135.js:3
 msgid "Default Template"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1052
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1517
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2056
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2143
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2371
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1050
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1515
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2054
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2141
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2369
 msgid "File-based snippets require write access. This environment restricts file creation."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1065
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1563
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1063
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1561
 msgid "Enter Name Snippet"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1083
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1551
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2342
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2420
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1081
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1549
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2340
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2418
 msgid "Invalid file path detected."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1088
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1086
 msgid "File already exists. Please try a different name."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1102
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1578
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1100
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1576
 msgid "Please remove <?php from the beginning of the code"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1114
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1112
 msgid "Failed to create snippet file."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1132
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1130
 msgid "Snippet Created Successfully."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1143
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1141
 msgid "Missing required fields."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1364
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1362
 msgid "PHP executor unavailable."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1389
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1387
 msgid "Snippet has been disabled for safety"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1391
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1389
 msgid "Check the line numbers and suggestions above. Snippet is disabled until fixed."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1533
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1531
 msgid "Storage directory not available."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1541
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1874
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2409
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1539
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1872
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2407
 msgid "Invalid snippet ID."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1556
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2354
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2457
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1554
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2352
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2455
 msgid "Snippet ID does not exist."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1589
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1587
 msgid "Snippet Updated Successfully."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1591
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2454
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1589
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2452
 msgid "Failed to update snippet file."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1594
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1592
 msgid "File-based storage not available"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1597
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2358
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2361
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1595
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2356
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2359
 msgid "Invalid Snippet ID"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1967
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:1965
 msgid "No valid snippets found to export."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2061
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2228
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2059
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2226
 msgid "Unknown snippet"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2065
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2063
 msgid "Snippet name is required"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2070
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2068
 #: assets/js/admin/index.js:6
 #: dashboard/build/135.js:4
 msgid "Untitled snippet"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2079
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2077
 msgid "File based storage not available"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2084
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2082
 msgid "Storage directory not available"
 msgstr ""
 
 #. translators: %s: snippet name
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2095
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2093
 #, php-format
 msgid "\"%s\" already exists - edit the existing snippet instead of importing a second copy."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2153
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2151
 msgid "No file uploaded or file upload error."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2159
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2157
 msgid "File size exceeds maximum allowed size (10MB)."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2181
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2179
 msgid "Invalid file type. Only JSON files are allowed."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2189
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2187
 msgid "Invalid file upload detected."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2196
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2194
 msgid "Empty or unreadable file."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2202
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2200
 msgid "Invalid snippet file."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2246
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2244
 msgid "No snippets were imported."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2254
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2252
 msgid "Snippet imported successfully."
 msgstr ""
 
 #. translators: %d: Number of snippets imported successfully
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2258
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2256
 #, php-format
 msgid "%d snippet imported successfully."
 msgid_plural "%d snippets imported successfully."
@@ -1202,49 +1202,49 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of snippets that failed to import
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2269
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2267
 #, php-format
 msgid "%d snippet failed."
 msgid_plural "%d snippets failed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2312
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2310
 msgid "Snippet deleted successfully"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2314
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2312
 msgid "Failed to delete Snippet"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2317
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2315
 msgid "You do not have permission to delete this snippet"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2320
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2398
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2318
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2396
 msgid "Invalid post or post type"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2327
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2325
 msgid "Invalid snippet ID format."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2352
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2350
 msgid "Snippet deleted successfully."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2394
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2392
 msgid "Updated Status Successfully"
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2450
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2448
 msgid "Updated Status Successfully."
 msgstr ""
 
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2460
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2463
-#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2499
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2458
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2461
+#: include/classes/load-code-snippet/nexter-code-snippet-render.php:2497
 msgid "Invalid post ID"
 msgstr ""
 
@@ -1509,6 +1509,7 @@ msgstr ""
 #: dashboard/build/135.js:3
 #: dashboard/build/313.js:85
 #: dashboard/build/378.js:13
+#: dashboard/build/846.js:3
 #: dashboard/build/996.js:1
 #: dashboard/build/index.js:3
 msgid "All"
@@ -2093,6 +2094,7 @@ msgstr ""
 #: dashboard/build/568.js:7
 #: dashboard/build/670.js:1
 #: dashboard/build/706.js:3
+#: dashboard/build/846.js:3
 #: dashboard/build/index.js:1
 #: dashboard/build/index.js:2
 #: dashboard/build/index.js:3
@@ -3715,37 +3717,41 @@ msgstr ""
 msgid "Switch to grid view"
 msgstr ""
 
-#: include/panel-settings/class-nxt-dashboard-data.php:127
-#: include/panel-settings/class-nxt-dashboard-data.php:130
+#: include/panel-settings/class-nxt-dashboard-data.php:64
+msgid "The Nexter Extension dashboard needs WordPress 6.2 or newer. Please update WordPress to use it."
+msgstr ""
+
+#: include/panel-settings/class-nxt-dashboard-data.php:168
+#: include/panel-settings/class-nxt-dashboard-data.php:171
 #: include/panel-settings/extensions/nexter-ext-bulk-images.php:242
 #: include/panel-settings/nexter-ext-panel-settings.php:209
 msgid "Nexter"
 msgstr ""
 
-#: include/panel-settings/class-nxt-dashboard-data.php:414
+#: include/panel-settings/class-nxt-dashboard-data.php:460
 msgid "I just installed Nexter Extension - @nexterwp One plugin that replaces a dozen single-use plugins for me - SEO, security, performance and more - without compromising my website performance. Excited to use it."
 msgstr ""
 
-#: include/panel-settings/class-nxt-dashboard-data.php:540
+#: include/panel-settings/class-nxt-dashboard-data.php:586
 msgid "Enable MCP Abilities"
 msgstr ""
 
-#: include/panel-settings/class-nxt-dashboard-data.php:541
+#: include/panel-settings/class-nxt-dashboard-data.php:587
 msgid "If enabled, you can utilize MCP capabilities to enhance automation, streamline workflows, and enable smarter interactions across supported features."
 msgstr ""
 
-#: include/panel-settings/class-nxt-dashboard-data.php:557
+#: include/panel-settings/class-nxt-dashboard-data.php:603
 #: include/panel-settings/extensions/nexter-ext-post-duplicator.php:104
 msgid "Duplicating.."
 msgstr ""
 
-#: include/panel-settings/class-nxt-dashboard-data.php:558
+#: include/panel-settings/class-nxt-dashboard-data.php:604
 #: include/panel-settings/extensions/nexter-ext-post-duplicator.php:105
 msgid "Duplicated"
 msgstr ""
 
 #. translators: %s is the size of the table in megabytes
-#: include/panel-settings/class-nxt-dashboard-data.php:791
+#: include/panel-settings/class-nxt-dashboard-data.php:837
 #, php-format
 msgid "(%s MB)"
 msgstr ""
@@ -3895,44 +3901,44 @@ msgstr ""
 msgid "Every 10 minutes (Nexter Extension Image Optimiser)"
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:130
-msgid "Upgrade to Lifetime Unlimited Sites – Black Friday Up to 40% OFF"
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:131
+msgid "Upgrade to Lifetime Unlimited Sites – Cyber Monday Up to 40% OFF"
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:131
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:132
 msgid "Pay once, use forever. Unlimited sites, lifetime updates and lifetime premium support at an unbeatable price."
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:135
-msgid "Replace 50+ WordPress Plugins with Nexter Pro – Up to 40% OFF This Black Friday"
-msgstr ""
-
 #: include/panel-settings/extensions/class-nxt-bfcm-notice.php:136
-msgid "Our Black Friday Sale is live! Get the complete Nexter Pro toolkit at the lowest price of the year."
+msgid "Replace 50+ WordPress Plugins with Nexter Pro – Up to 40% OFF This Cyber Monday"
 msgstr ""
 
 #: include/panel-settings/extensions/class-nxt-bfcm-notice.php:137
+msgid "Our Cyber Monday Sale is live! Get the complete Nexter Pro toolkit at the lowest price of the year."
+msgstr ""
+
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:138
 msgid "Get Offer"
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:142
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:143
 msgid "1600+ WordPress Templates"
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:143
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:144
 msgid "120+ WordPress Blocks"
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:144
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:145
 msgid "50+ Powerful Extensions"
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:145
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:146
 msgid "Trusted by 20K+ Users"
 msgstr ""
 
-#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:161
-msgid "Black Friday 40% OFF"
+#: include/panel-settings/extensions/class-nxt-bfcm-notice.php:162
+msgid "Cyber Monday 40% OFF"
 msgstr ""
 
 #: include/panel-settings/extensions/class-nxt-image-processor.php:289
@@ -3964,7 +3970,7 @@ msgid "Forbidden."
 msgstr ""
 
 #: include/panel-settings/extensions/content-seo/audit/class-audit-ajax.php:45
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1992
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1976
 msgid "Audit queued in background. Showing last available snapshot until the run completes."
 msgstr ""
 
@@ -4624,66 +4630,66 @@ msgstr ""
 msgid "Google Analytics"
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:425
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:409
 msgid "Nexter Content SEO global settings"
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1170
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1154
 msgid "Invalid settings."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1266
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1250
 msgid "The Image SEO module is not available. Make sure the Nexter Extension SEO module is enabled and updated to a version that includes Image SEO."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1388
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1372
 #: content-seo/build/606.js:1
 msgid "Select at least one group to export."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1409
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1393
 msgid "Secret credentials (IndexNow API key, Google Indexing private key) were omitted from this export for security. Re-enter them on the destination site."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1536
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1520
 msgid "Invalid or empty import data."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1545
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1529
 msgid "The file does not contain any importable SEO data."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1553
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1537
 msgid "Unsupported export file version."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1561
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1545
 msgid "This JSON file is not a Nexter Content SEO export."
 msgstr ""
 
 #. translators: 1: applied count, 2: skipped count
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1588
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1572
 #, php-format
 msgid "Imported %1$d credential/verification value(s); skipped %2$d invalid."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1593
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1577
 msgid "This file includes verification/API-key values. They were NOT applied. Re-run the import with the “Import credentials” option enabled to review and apply them."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1964
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:2005
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:2024
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:2042
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:2212
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1948
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1989
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:2008
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:2026
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:2196
 msgid "Audit module not loaded."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:1983
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:1967
 msgid "Could not complete the SEO audit."
 msgstr ""
 
-#: include/panel-settings/extensions/content-seo/class-content-seo.php:2052
+#: include/panel-settings/extensions/content-seo/class-content-seo.php:2036
 msgid "Schedule saved."
 msgstr ""
 
@@ -12444,7 +12450,7 @@ msgstr ""
 msgid "Local Google Fonts"
 msgstr ""
 
-#: include/panel-settings/extensions/nexter-ext-local-google-font.php:405
+#: include/panel-settings/extensions/nexter-ext-local-google-font.php:406
 msgid "Local fonts cleared."
 msgstr ""
 
@@ -13125,40 +13131,40 @@ msgstr ""
 msgid "Rollback to Previous Version"
 msgstr ""
 
-#: nexter-extension.php:238
+#: nexter-extension.php:240
 msgid "Just Debugging."
 msgstr ""
 
-#: nexter-extension.php:242
+#: nexter-extension.php:244
 msgid "Plugin Issue."
 msgstr ""
 
-#: nexter-extension.php:246
+#: nexter-extension.php:248
 msgid "Slow Performance."
 msgstr ""
 
-#: nexter-extension.php:250
+#: nexter-extension.php:252
 msgid "Switched to Alternative."
 msgstr ""
 
-#: nexter-extension.php:254
+#: nexter-extension.php:256
 msgid "No Longer Needed."
 msgstr ""
 
-#: nexter-extension.php:258
+#: nexter-extension.php:260
 msgid "Compatibility Issue."
 msgstr ""
 
-#: nexter-extension.php:262
+#: nexter-extension.php:264
 msgid "Missing Feature."
 msgstr ""
 
-#: nexter-extension.php:266
+#: nexter-extension.php:268
 msgid "Other Reasons."
 msgstr ""
 
 #. translators: %s: Php Required
-#: nexter-extension.php:488
+#: nexter-extension.php:490
 #, php-format
 msgid "Nexter Extensions requires PHP version %s+, plugin is currently NOT RUNNING."
 msgstr ""
@@ -16824,6 +16830,7 @@ msgstr ""
 #: dashboard/build/378.js:7
 #: dashboard/build/378.js:9
 #: dashboard/build/378.js:13
+#: dashboard/build/846.js:1
 #: dashboard/build/index.js:3
 #: dashboard/build/index.js:5
 #: theme-builder/build/index.js:1
@@ -17866,6 +17873,7 @@ msgstr ""
 
 #: content-fields/build/index.js:59
 #: dashboard/build/313.js:59
+#: dashboard/build/378.js:7
 #: dashboard/build/706.js:3
 msgid "Comments"
 msgstr ""
@@ -25686,6 +25694,14 @@ msgid "Shortens /category/news/ to /news/. A page with the same slug keeps its a
 msgstr ""
 
 #: dashboard/build/378.js:7
+msgid "Nofollow comment links"
+msgstr ""
+
+#: dashboard/build/378.js:7
+msgid "Adds rel=\"nofollow ugc\" to links in comments and comment author names."
+msgstr ""
+
+#: dashboard/build/378.js:7
 msgid "Exact match"
 msgstr ""
 
@@ -27985,7 +28001,7 @@ msgid "Secure Cookies"
 msgstr ""
 
 #: dashboard/build/568.js:7
-msgid "Enable secure cookies to ensure encrypted and secure data transfer."
+msgid "Adds the Secure, HttpOnly and cookie-only flags to PHP session cookies. WordPress login cookies are not changed."
 msgstr ""
 
 #: dashboard/build/568.js:7
@@ -29997,6 +30013,85 @@ msgstr ""
 msgid "Disable Elementor Icons"
 msgstr ""
 
+#: dashboard/build/846.js:1
+msgid "Could not load AI access settings."
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "AI access saved"
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "Could not save AI access."
+msgstr ""
+
+#: dashboard/build/846.js:1
+#: dashboard/build/index.js:3
+msgid "AI Access"
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "No MCP adapter is active on this site, so no assistant can connect yet. These settings apply once one is installed."
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "Access level"
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "Choose what an AI assistant connected over MCP may do on this site."
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "Current level"
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "Use this level"
+msgstr ""
+
+#: dashboard/build/846.js:1
+msgid "Abilities"
+msgstr ""
+
+#. translators: 1: open abilities, 2: total abilities, 3: open writes
+#: dashboard/build/846.js:2
+#, js-format
+msgid "%1$d of %2$d open, %3$d of them writes. Manage a group to switch single abilities on or off."
+msgstr ""
+
+#. translators: 1: open abilities, 2: abilities in group, 3: open writes
+#: dashboard/build/846.js:3
+#, js-format
+msgid "%1$d of %2$d abilities open, %3$d of them writes."
+msgstr ""
+
+#: dashboard/build/846.js:3
+#: dashboard/build/index.js:3
+#: dashboard/build/index.js:5
+msgid "Manage"
+msgstr ""
+
+#: dashboard/build/846.js:3
+msgid "Switch an ability on or off to override the access level."
+msgstr ""
+
+#: dashboard/build/846.js:3
+msgid "Read"
+msgstr ""
+
+#: dashboard/build/846.js:3
+msgid "Undoable"
+msgstr ""
+
+#: dashboard/build/846.js:3
+msgid "No undo"
+msgstr ""
+
+#: dashboard/build/846.js:3
+msgid "No abilities of this kind in this group."
+msgstr ""
+
 #: dashboard/build/996.js:1
 msgid "WordPress Blocks Library from WDesignKit"
 msgstr ""
@@ -30427,11 +30522,6 @@ msgstr ""
 
 #: dashboard/build/index.js:2
 msgid "Choose file"
-msgstr ""
-
-#: dashboard/build/index.js:3
-#: dashboard/build/index.js:5
-msgid "Manage"
 msgstr ""
 
 #: dashboard/build/index.js:3

@@ -28,6 +28,9 @@ if ( ! class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 		 */
 		private static $config_cache = null;
 
+		// Re-entry guard: a corrupt index that cannot be deleted or rewritten must not recurse.
+		private static $rebuilding_index = false;
+
 		/**
 		 * Constructor
 		 */
@@ -896,6 +899,10 @@ PHP;
 			// Clear cache after save
 			if ( false !== $result ) {
 				self::$config_cache = null;
+				// The index is include-d, so drop the stale OPcache copy or a status switch applies late.
+				if ( function_exists( 'opcache_invalidate' ) ) {
+					@opcache_invalidate( $cache_file, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				}
 			}
 
 			return $result;
@@ -955,8 +962,16 @@ PHP;
 				if ( ! $this->is_valid_php_code( $contents ) ) {
 					// Read succeeded but the contents are not valid PHP (truncated/corrupt from an
 					// old non-atomic write) — safe to delete and rebuild from the snippet sources.
-					@unlink( $primary_file );
-					$this->snippetIndexData(); // Regenerate from snippet source files (writes a fresh, valid file).
+					if ( self::$rebuilding_index ) {
+						return array();
+					}
+					self::$rebuilding_index = true;
+					try {
+						@unlink( $primary_file );
+						$this->snippetIndexData(); // Regenerate from snippet source files (writes a fresh, valid file).
+					} finally {
+						self::$rebuilding_index = false;
+					}
 					if ( is_file( $primary_file ) && is_readable( $primary_file ) ) {
 						$rebuilt = @file_get_contents( $primary_file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- failure handled below.
 						if ( false !== $rebuilt && $this->is_valid_php_code( $rebuilt ) ) {

@@ -223,16 +223,17 @@ class Nexter_Ext_Local_Google_Font {
 		// Process each Google Font link
 		if ( ! empty( $google_fonts ) ) {
 			foreach ( $google_fonts as $google_font ) {
-				// Create unique file name based on the URL
-				$file_name = substr( md5( $google_font[2] ), 0, 12 ) . '.google-fonts.min.css';
+				// Decode &#038; first, or the request drops every family after the first. The decoded key also skips old one-family files.
+				$font_href = html_entity_decode( $google_font[2] );
+				$file_name = substr( md5( $font_href ), 0, 12 ) . '.google-fonts.min.css';
 				$file_path = $directory . $file_name;
 				$file_url  = content_url( 'nxt_assets/localfonts/' . $file_name );
 	
 				// Download Google Fonts CSS file if not already cached. After a failure wait before retrying,
 				// so an unreachable Google does not add a blocking request to every page view.
-				$fail_key = 'nxt_gfont_fail_' . substr( md5( $google_font[2] ), 0, 12 );
+				$fail_key = 'nxt_gfont_fail_' . substr( md5( $font_href ), 0, 12 );
 				if ( ! $wp_filesystem->exists( $file_path ) && ! get_transient( $fail_key ) ) {
-					$this->nxt_download_google_font( $google_font[2], $file_path );
+					$this->nxt_download_google_font( $font_href, $file_path );
 					if ( ! $wp_filesystem->exists( $file_path ) ) {
 						set_transient( $fail_key, 1, 15 * MINUTE_IN_SECONDS );
 					}
