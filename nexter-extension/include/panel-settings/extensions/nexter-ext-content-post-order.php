@@ -142,11 +142,14 @@ class Nexter_Ext_Content_Post_Order {
 		$post_type = $screen->post_type;
 		// Security: Sanitize input
 		$mode = isset( $_GET['nxt_reorder'] ) ? sanitize_text_field( wp_unslash( $_GET['nxt_reorder'] ) ) : 'default';
+		// Security: build from a fixed admin base, never from REQUEST_URI, so attacker-supplied
+		// query keys/values cannot reach the href (Patchstack 47b63de6).
 		$url  = add_query_arg(
 			[
-			'post_type'   => $post_type,
-			'nxt_reorder' => $mode === 'sortable' ? 'default' : 'sortable',
-			 ] 
+				'post_type'   => sanitize_key( $post_type ),
+				'nxt_reorder' => $mode === 'sortable' ? 'default' : 'sortable',
+			],
+			admin_url( 'edit.php' )
 		);
 
 		// translators: %1$s: Current class, %2$s: URL, %3$s: Re-Order text
@@ -156,7 +159,7 @@ class Nexter_Ext_Content_Post_Order {
 				%3$s
 			</a>',
 			$mode === 'sortable' ? 'current' : '',
-			$url,
+			esc_url( $url ),
 			esc_html__( 'Re-Order', 'nexter-extension' )
 		);
 

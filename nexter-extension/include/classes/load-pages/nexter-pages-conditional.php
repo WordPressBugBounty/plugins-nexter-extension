@@ -411,10 +411,20 @@ if ( ! class_exists( 'Nexter_Builder_Pages_Conditional' ) ) {
 			}
 
 			$query = $data['query'];
-			if ( empty( $query['post_type'] ) ) {
-				$query['post_type'] = 'any';
+			if ( ! is_array( $query ) ) {
+				return new \WP_Error( 'empty_data', 'Missing data' );
 			}
-			$query['posts_per_page'] = -1;  // phpcs:ignore WPThemeReview.CoreFunctionality.PostsPerPage.posts_per_page_posts_per_page
+
+			// Server-side allowlist: only public post types, published posts, bounded result size.
+			$public_types = array_values( get_post_types( array( 'public' => true ) ) );
+			$requested    = empty( $query['post_type'] ) ? $public_types : (array) $query['post_type'];
+			$allowed      = array_values( array_intersect( $requested, $public_types ) );
+			$query['post_type']      = ! empty( $allowed ) ? $allowed : array( 'post' );
+			$query['post_status']    = 'publish';
+			$query['posts_per_page'] = (int) apply_filters( 'nexter_builder_condition_posts_limit', 200 );
+			if ( $query['posts_per_page'] < 1 ) {
+				$query['posts_per_page'] = 200;
+			}
 
 			return $query;
 		}

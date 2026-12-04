@@ -322,7 +322,10 @@ if ( ! class_exists( 'Nexter_Blocks_Dynamic_Fields' ) ) {
 				return $result;
 			}
 
-			$object  = isset( $params['post_id'] ) && '' !== $params['post_id'] ? $params['post_id'] : $this->context();
+			// Only a positive numeric post id is accepted from the caller. Any other value
+			// (`user_1`, `term_1`, `comment_1`, `option`) falls back to the page context, so a
+			// request can never name a non-post object.
+			$object  = ( isset( $params['post_id'] ) && is_numeric( $params['post_id'] ) && (int) $params['post_id'] > 0 ) ? (int) $params['post_id'] : $this->context();
 			$payload = $this->repeater_payload( $parsed['group'], $parsed['field'], $object );
 
 			return $payload ? rest_ensure_response( $payload ) : $result;
@@ -569,16 +572,24 @@ if ( ! class_exists( 'Nexter_Blocks_Dynamic_Fields' ) ) {
 		 * capability check. Password-protected posts are excluded as well: their content is not
 		 * readable until the password is given, and a field value is part of that content.
 		 *
-		 * Non-post contexts (`term_1`, `user_2`) are only ever produced by this class from the
-		 * queried object of the page being rendered, never from caller input, so they carry no IDOR
-		 * risk and are allowed through.
+		 * Non-post contexts (`term_1`, `user_2`, `comment_3`, `option`) are never accepted from
+		 * caller input (rest_intercept() and object_from_request() take numeric ids only). As a
+		 * second line of defence they still need a capability on the named object here: the own
+		 * user or edit_user, edit_term, edit_comment, and manage_options for anything else.
 		 *
 		 * @param mixed $object_ctx Object context.
 		 * @return bool
 		 */
 		private static function can_read_object( $object_ctx ) {
+			if ( false === $object_ctx || null === $object_ctx || '' === $object_ctx ) {
+				// "The current post", resolved by nxt_field_value(); checked like any post id.
+				$object_ctx = get_the_ID();
+				if ( ! $object_ctx ) {
+					return false;
+				}
+			}
 			if ( ! is_numeric( $object_ctx ) ) {
-				return true;
+				return self::can_read_non_post_object( (string) $object_ctx );
 			}
 			$post = get_post( (int) $object_ctx );
 			if ( ! $post ) {
@@ -595,6 +606,26 @@ if ( ! class_exists( 'Nexter_Blocks_Dynamic_Fields' ) ) {
 			}
 
 			return current_user_can( 'read_post', $post->ID );
+		}
+
+		/**
+		 * Capability check for a non-post object context (`user_N`, `term_N`, `comment_N`, `option`).
+		 *
+		 * @param string $object_ctx Object context.
+		 * @return bool
+		 */
+		private static function can_read_non_post_object( $object_ctx ) {
+			if ( preg_match( '/^user_(\d+)$/', $object_ctx, $m ) ) {
+				$user_id = (int) $m[1];
+				return $user_id > 0 && ( get_current_user_id() === $user_id || current_user_can( 'edit_user', $user_id ) );
+			}
+			if ( preg_match( '/^term_(\d+)$/', $object_ctx, $m ) ) {
+				return (int) $m[1] > 0 && current_user_can( 'edit_term', (int) $m[1] );
+			}
+			if ( preg_match( '/^comment_(\d+)$/', $object_ctx, $m ) ) {
+				return (int) $m[1] > 0 && current_user_can( 'edit_comment', (int) $m[1] );
+			}
+			return current_user_can( 'manage_options' );
 		}
 
 		/**

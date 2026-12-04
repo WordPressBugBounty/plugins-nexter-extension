@@ -140,9 +140,12 @@ class Nexter_Content_SEO_Settings {
 		);
 		if ( ! empty( $context['post'] ) && $context['post'] instanceof WP_Post ) {
 			$post                          = $context['post'];
-			$post_body                     = self::plain_text_from_content( $post->post_content );
+			// Password-protected body text never feeds a template (meta / OG / schema reach every
+			// visitor, and full-page caches would keep it even after one visitor unlocks the post).
+			$protected                     = '' !== (string) $post->post_password;
+			$post_body                     = $protected ? '' : self::plain_text_from_content( $post->post_content );
 			$replace['%post_title%']       = $post->post_title;
-			$replace['%post_excerpt%']     = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( $post_body, 25 );
+			$replace['%post_excerpt%']     = $protected ? '' : ( has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( $post_body, 25 ) );
 			$replace['%post_content%']     = $post_body;
 			$replace['%post_url%']         = get_permalink( $post );
 			$replace['%date_published%']   = get_the_date( '', $post );

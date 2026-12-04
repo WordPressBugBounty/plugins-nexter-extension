@@ -2,8 +2,8 @@
 Contributors: posimyththemes, nirmalkavaiya, sagarpatel124
 Tags: seo, security, theme-builder, code-snippet, image-optimizer
 Requires at least: 5.9
-Tested up to: 7.1
-Stable tag: 4.9.3
+Tested up to: 7.2
+Stable tag: 4.9.4
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://opensource.org/licenses/GPL-3.0
@@ -308,6 +308,18 @@ Nexter Extension may connect to external services below only when the related fe
 == Changelog ==
 
 ### View Complete Changelog at [changelog.nexterwp.com](https://roadmap.nexterwp.com/en/changelogs)
+
+= V4.9.4 = 4 December 2026
+- Fixed : Content SEO : security hardening for the SEO title, canonical URL and other SEO fields saved on posts.
+- Fixed : Content SEO : security hardening for paginated archive and search pages when Google Fonts Display Swap is on.
+- Fixed : Content SEO : password-protected post content is no longer added to the meta description, social tags or schema.
+- Fixed : Content Post Order : security hardening for the Re-Order button on the posts list.
+- Fixed : Dynamic Fields : repeater field data requested over REST is now limited to posts the visitor is allowed to view.
+- Fixed : Theme Builder : display condition search now lists only public content, so private items such as coupons are no longer shown.
+- Fix: Code Snippets – meta-only reads now return snippet details without loading the snippet code.
+- Improvement: Code Snippets – index rebuild no longer loads every snippet's code, lowering memory use on sites with many snippets.
+- Improvement: Code Snippets – the integrity-check fallback rebuilds the index at most once per request.
+- Improvement: WordPress 7.2 compatibility.
 
 = V4.9.3 = 1 December 2026
 - Added : AI Access : new dashboard screen to choose what an AI assistant connected over MCP may do on the site (Closed, Read only, Reads and reversible writes, Everything), with a per-ability on/off switch that overrides the chosen level.

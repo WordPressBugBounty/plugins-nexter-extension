@@ -101,6 +101,35 @@ class Nexter_Content_SeoRank {
 	}
 
 	/**
+	 * Sanitize the string SEO meta registered in a loop: URL fields as URLs, the rest as plain text.
+	 * Runs on every write path (REST, update_post_meta), so markup never reaches the stored value.
+	 *
+	 * @param mixed  $value    Raw value.
+	 * @param string $meta_key Meta key.
+	 * @return string
+	 */
+	public static function sanitize_string_meta( $value, $meta_key = '' ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		if ( in_array( $meta_key, array( self::META_FB_IMAGE, self::META_TW_IMAGE, self::META_CANONICAL ), true ) ) {
+			return esc_url_raw( trim( (string) $value ) );
+		}
+		// Not sanitize_text_field(): it deletes %XX octets, which would break SEO variables such
+		// as %category% and %date%, and it drops the line breaks multi-keyword fields rely on.
+		$value = wp_check_invalid_utf8( (string) $value );
+		$value = wp_pre_kses_less_than( $value );
+		$value = wp_strip_all_tags( $value );
+		$multiline = array( self::META_DESCRIPTION, self::FOCUS_KEYWORD, self::META_FB_DESC, self::META_TW_DESC );
+		if ( in_array( $meta_key, $multiline, true ) ) {
+			$value = preg_replace( '/[ \t]+/', ' ', $value );
+		} else {
+			$value = preg_replace( '/[\r\n\t ]+/', ' ', $value );
+		}
+		return trim( (string) $value );
+	}
+
+	/**
 	 * Register post meta for SEO fields.
 	 */
 	public function register_meta_fields() {
@@ -114,6 +143,7 @@ class Nexter_Content_SeoRank {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
 			register_post_meta(
@@ -124,6 +154,7 @@ class Nexter_Content_SeoRank {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
 			register_post_meta(
@@ -134,6 +165,7 @@ class Nexter_Content_SeoRank {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
 			register_post_meta(
@@ -165,6 +197,7 @@ class Nexter_Content_SeoRank {
 						'show_in_rest'  => true,
 						'single'        => true,
 						'type'          => 'string',
+						'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 					)
 				);
 			}
@@ -202,6 +235,7 @@ class Nexter_Content_SeoRank {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
 			register_term_meta(
@@ -212,6 +246,7 @@ class Nexter_Content_SeoRank {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
 			register_term_meta(
@@ -222,6 +257,7 @@ class Nexter_Content_SeoRank {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
+					'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 				)
 			);
 			register_term_meta(
@@ -253,6 +289,7 @@ class Nexter_Content_SeoRank {
 						'show_in_rest'  => true,
 						'single'        => true,
 						'type'          => 'string',
+						'sanitize_callback' => array( __CLASS__, 'sanitize_string_meta' ),
 					)
 				);
 			}

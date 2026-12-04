@@ -3,12 +3,12 @@
  * Plugin Name: Nexter Extension
  * Plugin URI: https://nexterwp.com
  * Description: Nexter Extension adds lightweight performance, security, and admin features to WordPress so you can improve and manage your website without installing many plugins.
- * Version: 4.9.3
+ * Version: 4.9.4
  * Author: POSIMYTH
  * Author URI: https://posimyth.com
  * Text Domain: nexter-extension
  * Requires at least: 5.9
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * License: GPLv3
  * License URI: https://opensource.org/licenses/GPL-3.0
@@ -28,7 +28,7 @@ define( 'NEXTER_EXT_BASE', plugin_basename( NEXTER_EXT_FILE ) );
 define( 'NEXTER_EXT_DIR', plugin_dir_path( NEXTER_EXT_FILE ) );
 define( 'NEXTER_EXT_URL', plugins_url( '/', NEXTER_EXT_FILE ) );
 define( 'NEXTER_EXT_CPT', 'nxt_builder' );
-define( 'NEXTER_EXT_VER', '4.9.3' );
+define( 'NEXTER_EXT_VER', '4.9.4' );
 // Rewrite-rules revision for the Theme Builder CPT. Bump this whenever the CPT's slug or
 // rewrite args change to trigger a one-time automatic flush (see nxt_ext_flush_rewrite_rules
 // / nxt_ext_maybe_flush_rewrite_rules). Mirrors Elementor's activation + admin_init upgrade

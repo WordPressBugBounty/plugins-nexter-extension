@@ -82,7 +82,7 @@ class Nexter_Content_SEO_Canonical {
 		if ( is_paged() ) {
 			$paged = (int) get_query_var( 'paged' );
 			if ( $paged > 1 ) {
-				$link = get_pagenum_link( $paged, false );
+				$link = self::clean_pagenum_link( $paged );
 				if ( $link ) {
 					return $link;
 				}
@@ -197,5 +197,38 @@ class Nexter_Content_SEO_Canonical {
 			return false;
 		}
 		return (bool) filter_var( $url, FILTER_VALIDATE_URL );
+	}
+
+	/**
+	 * get_pagenum_link() without request noise.
+	 *
+	 * get_pagenum_link() rebuilds the URL from REQUEST_URI, so it carries every query key the
+	 * visitor sent, including ones WordPress never reads. Keep only registered public query vars
+	 * (e.g. `s`, `post_type`) so a crafted key cannot travel into canonical / rel=prev|next / og:url.
+	 *
+	 * @param int $page Page number.
+	 * @return string
+	 */
+	public static function clean_pagenum_link( $page ) {
+		$link = get_pagenum_link( max( 1, (int) $page ), false );
+		if ( ! is_string( $link ) || '' === $link ) {
+			return '';
+		}
+		$query = wp_parse_url( $link, PHP_URL_QUERY );
+		if ( empty( $query ) ) {
+			return $link;
+		}
+		global $wp;
+		$public = ( $wp instanceof WP && ! empty( $wp->public_query_vars ) ) ? (array) $wp->public_query_vars : array( 's', 'paged', 'post_type' );
+		$args   = array();
+		wp_parse_str( $query, $args );
+		$keep = array();
+		foreach ( $args as $key => $value ) {
+			if ( in_array( (string) $key, $public, true ) && is_scalar( $value ) ) {
+				$keep[ $key ] = (string) $value;
+			}
+		}
+		$base = strtok( $link, '?' );
+		return empty( $keep ) ? $base : add_query_arg( array_map( 'rawurlencode', $keep ), $base );
 	}
 }

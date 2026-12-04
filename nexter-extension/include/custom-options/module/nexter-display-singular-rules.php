@@ -184,7 +184,17 @@ class Nexter_Builders_Singular_Conditional_Rules {
 		if ( ! empty( $post_type ) ) {
 			$query_args['post_type'] = $post_type;
 		} else {
-			$query_args['post_type'] = ( ! empty( $_POST['rules'] )) ? sanitize_text_field( wp_unslash( $_POST['rules'] ) ) : 'any';
+			$requested_type = ( ! empty( $_POST['rules'] )) ? sanitize_text_field( wp_unslash( $_POST['rules'] ) ) : 'any';
+			// Only public post types may be listed over AJAX.
+			$public_types = array_values( get_post_types( array( 'public' => true ) ) );
+			if ( 'any' === $requested_type ) {
+				$query_args['post_type'] = $public_types;
+			} elseif ( in_array( $requested_type, $public_types, true ) ) {
+				$query_args['post_type'] = $requested_type;
+			} else {
+				echo wp_json_encode( array( 'response' => false, 'results' => array() ) );
+				wp_die();
+			}
 			$search_term             = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
 			if ( '' !== $search_term ) {
 				$query_args['s'] = $search_term;

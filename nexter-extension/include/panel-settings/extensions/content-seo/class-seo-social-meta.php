@@ -972,6 +972,10 @@ class Nexter_Content_SEO_Social_Meta {
 	}
 
 	private static function get_singular_post_automatic_description( WP_Post $post ) {
+		// Never derive og:/twitter: descriptions from password-protected content.
+		if ( '' !== (string) $post->post_password ) {
+			return '';
+		}
 		if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
 			$wc_product = wc_get_product( $post->ID );
 			if ( $wc_product && is_a( $wc_product, 'WC_Product' ) ) {

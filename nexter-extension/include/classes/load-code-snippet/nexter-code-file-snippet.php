@@ -617,8 +617,11 @@ if ( ! class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 		 * @return array|string Parsed data array or code string
 		 */
 		public function parseBlock( $file_content, $code_only = false ) {
+			// 'meta_only' returns [ meta, '' ] without the code body; any other truthy value returns the code string only.
+			$only_code = ( $code_only && 'meta_only' !== $code_only );
+
 			if ( empty( $file_content ) || ! is_string( $file_content ) ) {
-				if ( $code_only ) {
+				if ( $only_code ) {
 					return '';
 				}
 				return array( null, null );
@@ -627,7 +630,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 			$file_parts = explode( '// <Internal Start>', $file_content, 2 );
 
 			if ( count( $file_parts ) < 2 ) {
-				if ( $code_only ) {
+				if ( $only_code ) {
 					return '';
 				}
 				return array( null, null );
@@ -654,13 +657,13 @@ if ( ! class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 			}
 
 			if ( ! $doc_block || ! $code ) {
-				if ( $code_only ) {
+				if ( $only_code ) {
 					return '';
 				}
 				return array( null, null );
 			}
 
-			if ( $code_only ) {
+			if ( $only_code ) {
 				return $code;
 			}
 			
@@ -708,7 +711,7 @@ if ( ! class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 				$doc_block_array['condition'] = array( 'status' => 0 );
 			}
 
-			return array( $doc_block_array, $code );
+			return array( $doc_block_array, ( 'meta_only' === $code_only ) ? '' : $code );
 		}
 		
 		/**
@@ -747,8 +750,8 @@ if ( ! class_exists( 'Nexter_Code_Snippets_File_Based' ) ) {
 				? $previous_config['error_files'] 
 				: array();
 
-			// Get snippets without code to save memory
-			$snippets = $this->get_all_snippets();
+			// Index needs metadata only; skip keeping every snippet's code in memory.
+			$snippets = $this->get_all_snippets( array(), '', false );
 			
 			if ( ! empty( $snippets ) && is_array( $snippets ) ) {
 				// Sort by priority

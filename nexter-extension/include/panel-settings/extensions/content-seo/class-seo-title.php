@@ -35,7 +35,7 @@ class Nexter_Content_SEO_Title {
 		// Primary: short-circuit wp_get_document_title() entirely when Nexter resolves a title.
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'filter_pre_document_title' ), PHP_INT_MAX );
 		// Fallback for themes that still rely on wp_title().
-		add_filter( 'wp_title', array( __CLASS__, 'filter_document_title' ), PHP_INT_MAX, 1 );
+		add_filter( 'wp_title', array( __CLASS__, 'filter_wp_title' ), PHP_INT_MAX, 1 );
 		// Some themes/plugins build title from parts; override at the same late priority.
 		add_filter( 'document_title_parts', array( __CLASS__, 'filter_document_title_parts' ), PHP_INT_MAX );
 	}
@@ -62,6 +62,22 @@ class Nexter_Content_SEO_Title {
 		// "&" → "&amp;" and "<Tips>" → "&lt;Tips&gt;" (the document_title_parts path below stays
 		// raw because core escapes the assembled parts itself).
 		return '' !== $resolved ? esc_html( $resolved ) : $title;
+	}
+
+	/**
+	 * `wp_title` callback. Core has already escaped the value it passes in, and wp_title() echoes
+	 * whatever this filter returns, so a title Nexter resolves itself must be escaped here.
+	 * An unchanged incoming title is returned as-is to avoid double-escaping.
+	 *
+	 * @param string $title Title already escaped by core.
+	 * @return string
+	 */
+	public static function filter_wp_title( $title ) {
+		$resolved = self::filter_document_title( $title );
+		if ( $resolved === $title ) {
+			return $title;
+		}
+		return esc_html( wp_strip_all_tags( (string) $resolved ) );
 	}
 
 	/**

@@ -1764,10 +1764,13 @@ class Nexter_Content_SEO_Schema {
 			// (and, for the email obfuscator, the plain address) exposed in machine-readable markup.
 			// strip_shortcodes() clears registered ones; the leftover-bracket sweep clears
 			// unregistered/late-registered ones (mirrors the meta-description cleanup).
-			$r['%post.excerpt%']         = has_excerpt( $post->ID )
+			// Password-protected posts expose no body text in JSON-LD (excerpt, content, word count).
+			$is_protected                = '' !== (string) $post->post_password;
+			$schema_body                 = $is_protected ? '' : (string) $post->post_content;
+			$r['%post.excerpt%']         = $is_protected ? '' : ( has_excerpt( $post->ID )
 				? self::clean_schema_text_value( get_the_excerpt( $post ) )
-				: wp_trim_words( self::clean_schema_text_value( $post->post_content ), 55 );
-			$r['%post.content%']         = self::clean_schema_text_value( $post->post_content );
+				: wp_trim_words( self::clean_schema_text_value( $schema_body ), 55 ) );
+			$r['%post.content%']         = self::clean_schema_text_value( $schema_body );
 			$r['%post.url%']             = get_permalink( $post );
 			$r['%post.slug%']            = $post->post_name;
 			$r['%post.date%']            = get_the_date( '', $post );
@@ -1779,7 +1782,7 @@ class Nexter_Content_SEO_Schema {
 			$r['%post.comment_count%']   = (string) get_comments_number( $post->ID );
 			// wp_check_invalid_utf8( …, true ) strips malformed bytes first; without it the /u
 			// pattern would return false on invalid UTF-8 and the count would silently be 0.
-			$wc_text                = wp_check_invalid_utf8( wp_strip_all_tags( $post->post_content ), true );
+			$wc_text                = wp_check_invalid_utf8( wp_strip_all_tags( $schema_body ), true );
 			$wc                     = preg_match_all( '/\p{L}[\p{L}\p{M}\p{Nd}\x27-]*/u', $wc_text );
 			$r['%post.word_count%'] = (string) ( false === $wc ? 0 : (int) $wc );
 			$terms_tags             = get_the_terms( $post->ID, 'post_tag' );

@@ -431,16 +431,21 @@ class Nexter_Ext_Local_Google_Font {
 	 * @return string The HTML content with display=swap for Google Fonts
 	 */
 	public static function nxt_display_swap($html) {
-		// Match Google Fonts links in the HTML
-		preg_match_all( '#<link[^>]+?href=(["\'])([^>]*?fonts\.googleapis\.com\/css.*?)\1.*?>#i', $html, $google_fonts, PREG_SET_ORDER );
+		// Match Google Fonts links in the HTML. The href must start with fonts.googleapis.com/css (same
+		// anchoring as the self-host rewriter), so a URL that merely contains that string — e.g. a
+		// canonical built from an attacker's query key — is never matched.
+		preg_match_all( '#<link[^>]+?href=(["\'])((?:https?:)?//fonts\.googleapis\.com/css[^"\']*)\1[^>]*>#i', $html, $google_fonts, PREG_SET_ORDER );
 		
 		// Process each Google Font link
 		if ( ! empty( $google_fonts ) ) {
 			foreach ( $google_fonts as $google_font ) {
-				// Remove any existing display parameter
+				// Remove any existing display parameter (decode &#038; so the match works), add display=swap,
+				// then re-escape before the value goes back into the markup: a decoded value is never written out.
 				$new_href = preg_replace( '/&display=(auto|block|fallback|optional|swap)/', '', html_entity_decode( $google_font[2] ) );
-				// Add display=swap to the URL
-				$new_href .= '&display=swap';
+				$new_href = esc_url( $new_href . '&display=swap' );
+				if ( '' === $new_href ) {
+					continue;
+				}
 				// Create new font tag with the updated URL
 				$new_google_font = str_replace( $google_font[2], $new_href, $google_font[0] );
 				// Replace the original font tag in the HTML

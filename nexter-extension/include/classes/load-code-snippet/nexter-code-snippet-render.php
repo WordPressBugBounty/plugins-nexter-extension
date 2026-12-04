@@ -3078,7 +3078,11 @@ if ( ! class_exists( 'Nexter_Builder_Code_Snippets_Render' ) ) {
 			$snippets = $file_based->getSnippetData( '', $code_type );
 
 			// Integrity fallback: attempt one lightweight index rebuild when config is stale.
-			if ( empty( $snippets ) && method_exists( $file_based, 'snippetIndexData' ) ) {
+			// Run at most once per request: each rebuild flushes the per-type caches, so an empty type
+			// would otherwise trigger repeated full rebuilds within a single request.
+			static $integrity_rebuilt = false;
+			if ( empty( $snippets ) && ! $integrity_rebuilt && method_exists( $file_based, 'snippetIndexData' ) ) {
+				$integrity_rebuilt = true;
 				$file_based->snippetIndexData();
 				$snippets = $file_based->getSnippetData( '', $code_type );
 			}

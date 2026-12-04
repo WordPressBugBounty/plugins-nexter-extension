@@ -259,13 +259,13 @@ class Nexter_Content_SEO {
 		$paged = max( 1, (int) get_query_var( 'paged' ) );
 		$max   = isset( $wp_query->max_num_pages ) ? (int) $wp_query->max_num_pages : 0;
 		if ( $paged > 1 ) {
-			$prev = get_pagenum_link( $paged - 1 );
+			$prev = Nexter_Content_SEO_Canonical::clean_pagenum_link( $paged - 1 );
 			if ( $prev ) {
 				echo '<link rel="prev" href="' . esc_url( $prev ) . '" />' . "\n";
 			}
 		}
 		if ( $max && $paged < $max ) {
-			$next = get_pagenum_link( $paged + 1 );
+			$next = Nexter_Content_SEO_Canonical::clean_pagenum_link( $paged + 1 );
 			if ( $next ) {
 				echo '<link rel="next" href="' . esc_url( $next ) . '" />' . "\n";
 			}

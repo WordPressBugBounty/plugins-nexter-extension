@@ -350,6 +350,11 @@ class Nexter_Content_SEO_Description {
 				if ( '' !== $out ) {
 					return $out;
 				}
+				// Password-protected: the excerpt, builder text and post body are all part of the
+				// protected content, so no automatic description is derived from them.
+				if ( '' !== (string) $post->post_password ) {
+					return '';
+				}
 				if ( has_excerpt( $post ) ) {
 					$excerpt = self::cleanup_text( self::strip_builder_placeholders( get_the_excerpt( $post ) ) );
 					if ( '' !== $excerpt ) {
